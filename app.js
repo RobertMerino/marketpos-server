@@ -611,5 +611,177 @@ document.getElementById('tipoPedidoPOS').addEventListener('change', function() {
     else { facturaDiv.style.display = 'block'; mesaInput.style.display = 'none'; }
 });
 
+// ============================================ //
+// NUEVO MODAL DE SABORES - JAVASCRIPT          //
+// ============================================ //
+
+let saboresSeleccionados = [];
+let saborMinimo = 1;
+let saborMaximo = 5;
+let productoActual = null;
+
+// Abrir modal
+function abrirNuevoSabor(producto) {
+    productoActual = producto;
+    saboresSeleccionados = [];
+    
+    // Actualizar información del producto
+    document.getElementById('saborProductoEmoji').textContent = producto.emoji || '🍗';
+    document.getElementById('saborProductoNombre').textContent = producto.nombre || 'Alitas';
+    document.getElementById('saborProductoPrecio').textContent = '$' + (producto.precio || 0).toFixed(2);
+    document.getElementById('saborPiezas').textContent = (producto.piezas || 8) + ' piezas';
+    
+    // Actualizar límites
+    saborMinimo = producto.saboresMin || 1;
+    saborMaximo = producto.saboresMax || 5;
+    document.getElementById('saborCounterTotal').textContent = '/ ' + saborMaximo;
+    document.getElementById('saborCounterHint').textContent = 'Elige de ' + saborMinimo + ' a ' + saborMaximo + ' sabores';
+    
+    // Resetear selección
+    document.querySelectorAll('.sabor-item').forEach(el => el.classList.remove('selected'));
+    actualizarNuevoSaborUI();
+    
+    // Mostrar modal
+    document.getElementById('saborModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+// Cerrar modal
+function cerrarNuevoSabor() {
+    document.getElementById('saborModal').classList.remove('open');
+    document.body.style.overflow = '';
+    productoActual = null;
+}
+
+// Seleccionar sabor
+function seleccionarNuevoSabor(element) {
+    const sabor = element.dataset.sabor;
+    const id = element.dataset.id;
+    
+    if (element.classList.contains('selected')) {
+        // Deseleccionar
+        element.classList.remove('selected');
+        saboresSeleccionados = saboresSeleccionados.filter(s => s.id !== id);
+    } else {
+        // Verificar límite máximo
+        if (saboresSeleccionados.length >= saborMaximo) {
+            mostrarNotificacionSabor('⚠️ Máximo ' + saborMaximo + ' sabores permitidos');
+            return;
+        }
+        element.classList.add('selected');
+        saboresSeleccionados.push({ id: id, nombre: sabor });
+    }
+    
+    actualizarNuevoSaborUI();
+}
+
+// Actualizar UI
+function actualizarNuevoSaborUI() {
+    const count = saboresSeleccionados.length;
+    const progress = (count / saborMaximo) * 100;
+    
+    // Actualizar contador
+    document.getElementById('saborCounterNum').textContent = count;
+    document.getElementById('saborSelectedCount').textContent = count;
+    
+    // Actualizar barra de progreso
+    document.getElementById('saborProgressFill').style.width = Math.min(progress, 100) + '%';
+    
+    // Actualizar lista de sabores seleccionados
+    const list = document.getElementById('saborSelectedList');
+    if (count === 0) {
+        list.innerHTML = '<span class="sabor-selected-empty">Ningún sabor seleccionado</span>';
+    } else {
+        list.innerHTML = saboresSeleccionados.map((s, idx) => `
+            <span class="sabor-tag">
+                ${s.nombre}
+                <span class="sabor-tag-remove" onclick="removerSaborTag(${idx})">×</span>
+            </span>
+        `).join('');
+    }
+    
+    // Actualizar botón confirmar
+    const btnConfirm = document.querySelector('.sabor-btn-confirm');
+    if (count >= saborMinimo && count <= saborMaximo) {
+        btnConfirm.disabled = false;
+        btnConfirm.style.opacity = '1';
+        btnConfirm.style.cursor = 'pointer';
+    } else {
+        btnConfirm.disabled = true;
+        btnConfirm.style.opacity = '0.4';
+        btnConfirm.style.cursor = 'not-allowed';
+    }
+}
+
+// Remover sabor por tag
+function removerSaborTag(index) {
+    const sabor = saboresSeleccionados[index];
+    if (sabor) {
+        document.querySelectorAll('.sabor-item').forEach(el => {
+            if (el.dataset.id === sabor.id) {
+                el.classList.remove('selected');
+            }
+        });
+        saboresSeleccionados.splice(index, 1);
+        actualizarNuevoSaborUI();
+    }
+}
+
+// Confirmar sabores
+function confirmarNuevosSabores() {
+    if (saboresSeleccionados.length < saborMinimo) {
+        mostrarNotificacionSabor('⚠️ Selecciona al menos ' + saborMinimo + ' sabor');
+        return;
+    }
+    
+    if (saboresSeleccionados.length > saborMaximo) {
+        mostrarNotificacionSabor('⚠️ Máximo ' + saborMaximo + ' sabores permitidos');
+        return;
+    }
+    
+    // Aquí se agregan los sabores al carrito
+    const saboresStr = saboresSeleccionados.map(s => s.nombre).join(', ');
+    
+    // Llamar a la función original que agrega al carrito
+    if (typeof agregarAlCarrito === 'function' && productoActual) {
+        agregarAlCarrito(productoActual, saboresStr);
+    } else if (typeof agregarAlCarritoPOS === 'function' && productoActual) {
+        agregarAlCarritoPOS(productoActual, saboresStr);
+    }
+    
+    mostrarNotificacionSabor('✅ ' + saboresSeleccionados.length + ' sabores seleccionados');
+    cerrarNuevoSabor();
+}
+
+// Notificación simple
+function mostrarNotificacionSabor(mensaje) {
+    // Buscar si ya existe una notificación
+    let toast = document.querySelector('.sabor-toast');
+    if (toast) toast.remove();
+    
+    toast = document.createElement('div');
+    toast.className = 'sabor-toast';
+    toast.textContent = mensaje;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        if (toast.parentNode) toast.remove();
+    }, 3000);
+}
+
+// Cerrar modal al hacer clic fuera
+document.addEventListener('click', function(e) {
+    const modal = document.getElementById('saborModal');
+    if (e.target === modal) {
+        cerrarNuevoSabor();
+    }
+});
+
+// Cerrar con tecla ESC
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        cerrarNuevoSabor();
+    }
+});
 setInterval(renderizarMesasPOS, 5000);
 renderProductsPOS();

@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%A5%3C/text%3E%3C/svg%3E">
     <title>TITO BURGER · Caja</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
@@ -100,6 +100,169 @@
                 <div class="mesas-grid-premium" id="mesasGrid"></div>
             </div>
         </main>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- NUEVO MODAL DE SABORES - DISEÑO PREMIUM     -->
+    <!-- ============================================ -->
+    <div id="saborModal" class="sabor-modal-overlay">
+        <div class="sabor-modal-container">
+            
+            <!-- HEADER CON PROGRESO -->
+            <div class="sabor-modal-header">
+                <div class="sabor-header-left">
+                    <span class="sabor-header-icon">🍗</span>
+                    <div>
+                        <h3>Elige tus sabores</h3>
+                        <p class="sabor-header-sub">Selecciona los sabores para tus alitas</p>
+                    </div>
+                </div>
+                <button class="sabor-modal-close" onclick="cerrarNuevoSabor()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- INFO DEL PRODUCTO -->
+            <div class="sabor-producto-info">
+                <div class="sabor-producto-card">
+                    <div class="sabor-producto-emoji" id="saborProductoEmoji">🍗</div>
+                    <div class="sabor-producto-detalle">
+                        <span class="sabor-producto-nombre" id="saborProductoNombre">4 ALITAS</span>
+                        <span class="sabor-producto-precio" id="saborProductoPrecio">$6.00</span>
+                    </div>
+                    <div class="sabor-producto-badge">
+                        <span class="sabor-badge-piezas" id="saborPiezas">8 piezas</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTADOR DE SELECCIÓN -->
+            <div class="sabor-counter-container">
+                <div class="sabor-counter-box">
+                    <span class="sabor-counter-label">Sabores seleccionados</span>
+                    <div class="sabor-counter-value">
+                        <span class="sabor-counter-num" id="saborCounterNum">0</span>
+                        <span class="sabor-counter-total" id="saborCounterTotal">/ 5</span>
+                    </div>
+                </div>
+                <div class="sabor-progress-bar">
+                    <div class="sabor-progress-fill" id="saborProgressFill" style="width: 0%"></div>
+                </div>
+                <div class="sabor-counter-hint" id="saborCounterHint">Elige de 1 a 5 sabores</div>
+            </div>
+
+            <!-- GRID DE SABORES -->
+            <div class="sabor-grid-container">
+                <div class="sabor-grid" id="saborGrid">
+                    <div class="sabor-item" data-sabor="BBQ" data-id="1" onclick="seleccionarNuevoSabor(this)">
+                        <div class="sabor-item-icon">🍖</div>
+                        <div class="sabor-item-info">
+                            <span class="sabor-item-name">BBQ</span>
+                            <span class="sabor-item-desc">Clásica barbacoa</span>
+                        </div>
+                        <div class="sabor-item-check">✓</div>
+                    </div>
+                    <div class="sabor-item" data-sabor="BBQ Picante" data-id="2" onclick="seleccionarNuevoSabor(this)">
+                        <div class="sabor-item-icon">🌶️</div>
+                        <div class="sabor-item-info">
+                            <span class="sabor-item-name">BBQ Picante</span>
+                            <span class="sabor-item-desc">Toque picante</span>
+                        </div>
+                        <div class="sabor-item-check">✓</div>
+                    </div>
+                    <div class="sabor-item" data-sabor="Mostaza y Miel" data-id="3" onclick="seleccionarNuevoSabor(this)">
+                        <div class="sabor-item-icon">🍯</div>
+                        <div class="sabor-item-info">
+                            <span class="sabor-item-name">Mostaza y Miel</span>
+                            <span class="sabor-item-desc">Dulce y suave</span>
+                        </div>
+                        <div class="sabor-item-check">✓</div>
+                    </div>
+                    <div class="sabor-item" data-sabor="Maracuyá" data-id="4" onclick="seleccionarNuevoSabor(this)">
+                        <div class="sabor-item-icon">🥭</div>
+                        <div class="sabor-item-info">
+                            <span class="sabor-item-name">Maracuyá</span>
+                            <span class="sabor-item-desc">Agridulce tropical</span>
+                        </div>
+                        <div class="sabor-item-check">✓</div>
+                    </div>
+                    <div class="sabor-item" data-sabor="Parmesano" data-id="5" onclick="seleccionarNuevoSabor(this)">
+                        <div class="sabor-item-icon">🧀</div>
+                        <div class="sabor-item-info">
+                            <span class="sabor-item-name">Parmesano</span>
+                            <span class="sabor-item-desc">Queso crujiente</span>
+                        </div>
+                        <div class="sabor-item-check">✓</div>
+                    </div>
+                    <div class="sabor-item" data-sabor="Buffalo Suave" data-id="6" onclick="seleccionarNuevoSabor(this)">
+                        <div class="sabor-item-icon">🐃</div>
+                        <div class="sabor-item-info">
+                            <span class="sabor-item-name">Buffalo Suave</span>
+                            <span class="sabor-item-desc">Toque suave</span>
+                        </div>
+                        <div class="sabor-item-check">✓</div>
+                    </div>
+                    <div class="sabor-item" data-sabor="Buffalo Medio" data-id="7" onclick="seleccionarNuevoSabor(this)">
+                        <div class="sabor-item-icon">🔥</div>
+                        <div class="sabor-item-info">
+                            <span class="sabor-item-name">Buffalo Medio</span>
+                            <span class="sabor-item-desc">Picante medio</span>
+                        </div>
+                        <div class="sabor-item-check">✓</div>
+                    </div>
+                    <div class="sabor-item" data-sabor="Buffalo Extremo" data-id="8" onclick="seleccionarNuevoSabor(this)">
+                        <div class="sabor-item-icon">🌶️</div>
+                        <div class="sabor-item-info">
+                            <span class="sabor-item-name">Buffalo Extremo</span>
+                            <span class="sabor-item-desc">Muy picante</span>
+                        </div>
+                        <div class="sabor-item-check">✓</div>
+                    </div>
+                    <div class="sabor-item" data-sabor="Lemon Pepper" data-id="9" onclick="seleccionarNuevoSabor(this)">
+                        <div class="sabor-item-icon">🍋</div>
+                        <div class="sabor-item-info">
+                            <span class="sabor-item-name">Lemon Pepper</span>
+                            <span class="sabor-item-desc">Cítrico y especiado</span>
+                        </div>
+                        <div class="sabor-item-check">✓</div>
+                    </div>
+                    <div class="sabor-item" data-sabor="Mango Habanero" data-id="10" onclick="seleccionarNuevoSabor(this)">
+                        <div class="sabor-item-icon">🥭</div>
+                        <div class="sabor-item-info">
+                            <span class="sabor-item-name">Mango Habanero</span>
+                            <span class="sabor-item-desc">Dulce con picante</span>
+                        </div>
+                        <div class="sabor-item-check">✓</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SABORES SELECCIONADOS -->
+            <div class="sabor-selected-container">
+                <div class="sabor-selected-header">
+                    <span>📋 Sabores seleccionados</span>
+                    <span class="sabor-selected-count" id="saborSelectedCount">0</span>
+                </div>
+                <div class="sabor-selected-list" id="saborSelectedList">
+                    <span class="sabor-selected-empty">Ningún sabor seleccionado</span>
+                </div>
+            </div>
+
+            <!-- BOTONES DE ACCIÓN -->
+            <div class="sabor-modal-footer">
+                <button class="sabor-btn-cancel" onclick="cerrarNuevoSabor()">Cancelar</button>
+                <button class="sabor-btn-confirm" onclick="confirmarNuevosSabores()" disabled>
+                    <span>Confirmar</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                </button>
+            </div>
+
+        </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>

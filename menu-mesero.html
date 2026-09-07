@@ -11,98 +11,134 @@
 <body>
     <div class="menu-app">
         
-        <!-- HEADER -->
+        <!-- HEADER PREMIUM -->
         <div class="header-premium">
-            <div class="logo">TITO BURGER</div>
-            <div class="sublogo">Hamburguesas al Carbón</div>
-            <div class="mesa-info" id="mesaInfo">🔥 MESA 1</div>
+            <div class="header-bg"></div>
+            <div class="header-content">
+                <div class="header-badge">🔥 AL CARBÓN</div>
+                <div class="logo">TITO<span>BURGER</span></div>
+                <div class="sublogo">Hamburguesas · Cortes · Parrilla</div>
+                <div class="mesa-info" id="mesaInfo">
+                    <span class="mesa-icon">🪑</span>
+                    MESA <span id="mesaNumero">1</span>
+                </div>
+            </div>
         </div>
 
         <!-- TOP BAR -->
         <div class="top-bar">
-            <button onclick="window.location.href='mesero.html'" class="btn-back">← Mesas</button>
+            <button onclick="window.location.href='mesero.html'" class="btn-back">
+                <span class="btn-icon">←</span> Mesas
+            </button>
             <span class="mesa-badge" id="mesaBadge">🔥 Mesa 1</span>
             <button onclick="goToCart()" class="btn-cart-premium">
                 🛒 <span id="cartCount">0</span>
+                <span class="cart-pulse"></span>
             </button>
         </div>
 
-        <!-- CATEGORÍAS - ESTILO MENU DIGITAL -->
+        <!-- CATEGORÍAS -->
         <div class="categories-premium" id="categoriesContainer"></div>
 
-        <!-- PRODUCTOS - ESTILO MENU DIGITAL -->
-        <div class="menu-grid" id="productsGrid"></div>
+        <!-- PRODUCTOS -->
+        <div class="products-container" id="productsGrid"></div>
 
         <!-- CARRITO FLOTANTE -->
         <div class="cart-float-premium" id="cartFloat" onclick="goToCart()" style="display:none;">
             <span class="count" id="cartFloatCount">0</span>
             <span>Ver pedido</span>
             <span class="total" id="cartFloatTotal">$0.00</span>
+            <span class="cart-float-arrow">→</span>
         </div>
 
         <!-- MODAL CARRITO -->
         <div class="modal-overlay" id="modalCart" style="display:none;">
             <div class="modal-cart">
                 <button class="modal-close-btn" onclick="closeCart()">✕</button>
-                <h3>🔥 Pedido · Mesa <span id="cartMesaTitle"></span></h3>
+                <div class="modal-cart-header">
+                    <span class="modal-cart-icon">🔥</span>
+                    <h3>Pedido · Mesa <span id="cartMesaTitle"></span></h3>
+                </div>
                 <div id="cartItems"></div>
                 <div class="cart-total-premium">
                     <span>TOTAL</span>
                     <span id="cartTotal">$0.00</span>
                 </div>
                 <button class="btn-confirm-premium" onclick="confirmOrder()">
-                    CONFIRMAR PEDIDO
+                    <span class="btn-text">CONFIRMAR PEDIDO</span>
+                    <span class="btn-icon-right">→</span>
                 </button>
             </div>
         </div>
-    </div>
 
-    <!-- ============================================ -->
-    <!-- MODAL SABORES - ESTILO MENU DIGITAL          -->
-    <!-- ============================================ -->
-    <div class="modal-sabores" id="modalSabores" style="display:none;">
-        <div class="modal-sabores-content">
-            <div class="modal-header">
-                <h3>🍗 Selecciona los sabores</h3>
-                <button class="close-modal" onclick="closeSaborModal()">&times;</button>
-            </div>
-            <div class="sabores-info" id="saboresInfo"></div>
-            <div class="sabores-grid" id="saboresGrid">
-                <div class="sabor-card" data-sabor="BBQ" data-id="1">
-                    <span class="sabor-emoji">🍖</span>
-                    <span class="sabor-nombre">BBQ</span>
-                    <span class="sabor-check">✓</span>
+        <!-- MODAL SABORES PREMIUM -->
+        <div id="modalSabores" class="modal-sabores" style="display: none;">
+            <div class="modal-sabores-content">
+                <div class="modal-header">
+                    <div class="modal-title">
+                        <span class="title-icon">🍗</span>
+                        <h3>Selecciona los sabores</h3>
+                    </div>
+                    <button class="close-modal" onclick="closeSaborModal()">&times;</button>
                 </div>
-                <div class="sabor-card" data-sabor="BBQ Picante" data-id="2">
-                    <span class="sabor-emoji">🌶️</span>
-                    <span class="sabor-nombre">BBQ Picante</span>
-                    <span class="sabor-check">✓</span>
+                
+                <div class="sabores-info" id="saboresInfo"></div>
+                
+                <div class="sabores-grid" id="saboresGrid">
+                    <div class="sabor-card" data-sabor="BBQ" data-id="1">
+                        <span class="sabor-emoji">🍖</span>
+                        <span class="sabor-nombre">BBQ</span>
+                        <span class="sabor-desc">Clásica barbacoa</span>
+                        <span class="sabor-check">✓</span>
+                        <span class="sabor-ripple"></span>
+                    </div>
+                    <div class="sabor-card" data-sabor="BBQ Picante" data-id="2">
+                        <span class="sabor-emoji">🌶️</span>
+                        <span class="sabor-nombre">BBQ Picante</span>
+                        <span class="sabor-desc">Toque picante</span>
+                        <span class="sabor-check">✓</span>
+                        <span class="sabor-ripple"></span>
+                    </div>
+                    <div class="sabor-card" data-sabor="Mostaza y Miel" data-id="3">
+                        <span class="sabor-emoji">🍯</span>
+                        <span class="sabor-nombre">Mostaza y Miel</span>
+                        <span class="sabor-desc">Dulce y suave</span>
+                        <span class="sabor-check">✓</span>
+                        <span class="sabor-ripple"></span>
+                    </div>
+                    <div class="sabor-card" data-sabor="Maracuyá" data-id="4">
+                        <span class="sabor-emoji">🥭</span>
+                        <span class="sabor-nombre">Maracuyá</span>
+                        <span class="sabor-desc">Agridulce tropical</span>
+                        <span class="sabor-check">✓</span>
+                        <span class="sabor-ripple"></span>
+                    </div>
+                    <div class="sabor-card" data-sabor="Parmesano" data-id="5">
+                        <span class="sabor-emoji">🧀</span>
+                        <span class="sabor-nombre">Parmesano</span>
+                        <span class="sabor-desc">Queso crujiente</span>
+                        <span class="sabor-check">✓</span>
+                        <span class="sabor-ripple"></span>
+                    </div>
                 </div>
-                <div class="sabor-card" data-sabor="Mostaza y Miel" data-id="3">
-                    <span class="sabor-emoji">🍯</span>
-                    <span class="sabor-nombre">Mostaza y Miel</span>
-                    <span class="sabor-check">✓</span>
+                
+                <div class="selected-sabores">
+                    <label>📋 Sabores seleccionados:</label>
+                    <div id="selectedSaboresList" class="selected-list"></div>
                 </div>
-                <div class="sabor-card" data-sabor="Maracuyá" data-id="4">
-                    <span class="sabor-emoji">🥭</span>
-                    <span class="sabor-nombre">Maracuyá</span>
-                    <span class="sabor-check">✓</span>
+                
+                <div class="modal-buttons">
+                    <button class="btn-cancelar" onclick="closeSaborModal()">Cancelar</button>
+                    <button class="btn-aceptar" onclick="confirmarSabores()">
+                        <span>Aceptar</span>
+                        <span class="btn-check">✓</span>
+                    </button>
                 </div>
-                <div class="sabor-card" data-sabor="Parmesano" data-id="5">
-                    <span class="sabor-emoji">🧀</span>
-                    <span class="sabor-nombre">Parmesano</span>
-                    <span class="sabor-check">✓</span>
-                </div>
-            </div>
-            <div class="selected-sabores" id="selectedSaboresContainer">
-                <label>📋 Sabores seleccionados:</label>
-                <div id="selectedSaboresList"></div>
-            </div>
-            <div class="modal-buttons">
-                <button class="btn-cancelar" onclick="closeSaborModal()">Cancelar</button>
-                <button class="btn-aceptar" onclick="confirmarSabores()">Aceptar ✓</button>
             </div>
         </div>
+
+        <!-- TOAST NOTIFICATIONS -->
+        <div class="toast-container" id="toastContainer"></div>
     </div>
 
     <script src="menu-mesero.js"></script>

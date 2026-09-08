@@ -10,7 +10,6 @@
         /* ROOT — Sistema de diseño TITO'S RESTAURANT  */
         /* ============================================ */
         :root {
-            /* Colores principales - Estilo Tito's */
             --primary-900: #0b0a0a;
             --primary-800: #141212;
             --primary-700: #1a1614;
@@ -21,51 +20,42 @@
             --primary-200: #8a7a6e;
             --primary-100: #b7a69a;
             
-            /* Acentos - Naranja fuego */
             --accent-600: #d35400;
             --accent-500: #e67e22;
             --accent-400: #f39c12;
             --accent-300: #f5b041;
             
-            /* Éxito - Verde oscuro */
             --success-600: #1a6e3a;
             --success-500: #27ae60;
             --success-400: #52be80;
             
-            /* Peligro - Rojo fuego */
             --danger-600: #922b21;
             --danger-500: #e74c3c;
             --danger-400: #ec7063;
             
-            /* Fondos */
             --bg-primary: #0b0a0a;
             --bg-secondary: #141212;
             --bg-card: #1a1614;
             --bg-elevated: #2d241f;
             
-            /* Textos */
             --text-primary: #f5ede4;
             --text-secondary: #b7a69a;
             --text-muted: #8a7a6e;
             
-            /* Bordes */
             --border: #2d241f;
             --border-light: #3d322b;
             
-            /* Sombras */
             --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
             --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.5);
             --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.6);
             --shadow-glow: 0 0 60px rgba(230, 126, 34, 0.08);
             
-            /* Radios */
             --radius-sm: 6px;
             --radius: 10px;
             --radius-lg: 14px;
             --radius-xl: 18px;
             --radius-2xl: 22px;
             
-            /* Transiciones */
             --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             --transition-fast: all 0.15s ease;
         }
@@ -103,7 +93,6 @@
             z-index: 1;
         }
 
-        /* HEADER */
         .kitchen-header { 
             background: linear-gradient(165deg, var(--bg-secondary), var(--bg-card));
             padding: 20px 28px; 
@@ -210,7 +199,6 @@
             50% { opacity: 0.4; transform: scale(0.7); }
         }
 
-        /* STATS */
         .kitchen-stats { 
             display: flex; 
             gap: 10px; 
@@ -289,7 +277,6 @@
             margin-top: 4px;
         }
 
-        /* ORDERS GRID */
         .orders-grid { 
             display: grid; 
             grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); 
@@ -304,7 +291,6 @@
         .orders-grid::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; transition: var(--transition); }
         .orders-grid::-webkit-scrollbar-thumb:hover { background: var(--accent-500); }
 
-        /* ORDER CARD */
         .order-card { 
             background: var(--bg-card); 
             border-radius: var(--radius-xl); 
@@ -410,7 +396,6 @@
         .order-card-content::-webkit-scrollbar-track { background: var(--bg-secondary); border-radius: 4px; }
         .order-card-content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
 
-        /* CARD HEADER */
         .order-card-header { 
             display: flex; 
             justify-content: space-between; 
@@ -484,7 +469,6 @@
             50% { opacity: 0.5; } 
         }
 
-        /* TIMER */
         .timer-container { 
             display: flex; 
             align-items: center; 
@@ -538,7 +522,6 @@
             font-weight: 700;
         }
 
-        /* CUSTOMER INFO */
         .customer-info-mini { 
             font-size: 0.7rem; 
             color: var(--text-secondary); 
@@ -559,10 +542,6 @@
             gap: 6px;
             font-weight: 500;
         }
-
-        /* ============================================ */
-        /* ITEMS - CON SABORES EN NUEVA LÍNEA          */
-        /* ============================================ */
 
         .order-items { 
             list-style: none; 
@@ -586,7 +565,6 @@
             border-left-color: var(--accent-400);
         }
 
-        /* Fila superior: nombre + cantidad */
         .order-item-top {
             display: flex;
             justify-content: space-between;
@@ -620,11 +598,6 @@
             flex-shrink: 0;
         }
 
-        /* ============================================ */
-        /* SABORES - FORMATO DISCRETO EN NUEVA LÍNEA   */
-        /* ============================================ */
-
-        /* Contenedor de sabores (nueva línea) */
         .order-item .sabores-container {
             display: flex;
             flex-wrap: wrap;
@@ -634,7 +607,6 @@
             width: 100%;
         }
 
-        /* Badge de sabor - ESTILO DISCRETO */
         .order-item .sabor-badge-cocina {
             display: inline-block;
             background: rgba(255, 255, 255, 0.03);
@@ -654,7 +626,6 @@
             color: var(--text-secondary);
         }
 
-        /* Separador entre sabores (coma) */
         .order-item .sabor-badge-cocina:not(:last-child)::after {
             content: ',';
             color: var(--text-muted);
@@ -662,16 +633,6 @@
             margin-left: 1px;
         }
 
-        /* Quitar el emoji de pollo de los sabores */
-        .order-item .sabor-badge-cocina .sabor-emoji {
-            display: none;
-        }
-
-        .order-item .sabor-badge-cocina .emoji {
-            display: none;
-        }
-
-        /* ACTIONS */
         .order-actions { 
             display: flex; 
             gap: 8px; 
@@ -743,7 +704,6 @@
             box-shadow: 0 4px 24px rgba(231, 76, 60, 0.3);
         }
 
-        /* EMPTY STATE */
         .empty-state { 
             grid-column: 1/-1; 
             text-align: center; 
@@ -773,7 +733,6 @@
             color: var(--text-muted);
         }
 
-        /* SOUND BUTTON */
         .sound-btn { 
             position: fixed; 
             bottom: 24px; 
@@ -804,7 +763,6 @@
         }
         .sound-btn:active { transform: scale(0.92); }
 
-        /* FLOATING ALERT */
         .alerta-flotante { 
             position: fixed; 
             top: 24px; 
@@ -831,7 +789,6 @@
             to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); } 
         }
 
-        /* RESPONSIVE */
         @media (max-width: 1024px) {
             .orders-grid { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
         }
@@ -984,6 +941,7 @@
         
         let orderElementsCache = new Map();
         let previousOrders = [];
+        let estaRenderizando = false;
         
         try {
             const savedTimers = localStorage.getItem('cocina_timers_pedidos');
@@ -1150,14 +1108,28 @@
             delete nuevosNotificados[id];
             guardarTimers();
             
+            // Eliminar de la API
             try { await fetch('/api/pedidos/' + id, { method: 'DELETE' }); } catch(e) {}
-            const pedidosLocal = JSON.parse(localStorage.getItem('marketpos_pedidos_online') || '[]');
-            localStorage.setItem('marketpos_pedidos_online', JSON.stringify(pedidosLocal.filter(p => String(p.id) !== String(id))));
             
+            // Eliminar del localStorage
+            const pedidosLocal = JSON.parse(localStorage.getItem('marketpos_pedidos_online') || '[]');
+            const pedidosFiltrados = pedidosLocal.filter(p => String(p.id) !== String(id));
+            localStorage.setItem('marketpos_pedidos_online', JSON.stringify(pedidosFiltrados));
+            
+            // Limpiar cache
             orderElementsCache.delete(id);
             
-            mostrarAlerta('🚀 Pedido entregado');
-            renderizar();
+            // Eliminar el elemento del DOM directamente para evitar duplicados
+            const cardToRemove = document.querySelector(`.order-card[data-id="${id}"]`);
+            if (cardToRemove) {
+                cardToRemove.remove();
+                orderElementsCache.delete(id);
+            }
+            
+            mostrarAlerta('🚀 Pedido entregado y eliminado');
+            
+            // Forzar renderizado completo para actualizar stats
+            await renderizar();
         }
 
         async function rechazarPedido(id) {
@@ -1187,16 +1159,13 @@
             const retrasado = tiempo.retrasado && p.estado !== 'listo';
             
             const itemsHTML = (p.items || []).map(i => {
-                // Procesar sabores - separar por coma si son múltiples
                 let saboresHTML = '';
                 let tieneMultiplesSabores = false;
                 
                 if (i.sabor) {
-                    // Separar sabores por coma
                     const sabores = i.sabor.split(',').map(s => s.trim());
                     if (sabores.length > 1) {
                         tieneMultiplesSabores = true;
-                        // Múltiples sabores - mostrar en nueva línea
                         saboresHTML = `
                             <div class="sabores-container">
                                 ${sabores.map(sabor => 
@@ -1205,14 +1174,12 @@
                             </div>
                         `;
                     } else {
-                        // Un solo sabor - mostrarlo junto al nombre
                         saboresHTML = `
                             <span class="sabor-badge-cocina">${sabores[0]}</span>
                         `;
                     }
                 }
                 
-                // Si hay sabores múltiples, usar estructura con top y container
                 if (tieneMultiplesSabores) {
                     return `
                         <li class="order-item">
@@ -1227,7 +1194,6 @@
                         </li>
                     `;
                 } else {
-                    // Un solo sabor o sin sabor
                     return `
                         <li class="order-item">
                             <div class="order-item-top">
@@ -1323,6 +1289,7 @@
             const nuevosMap = new Map();
             nuevosPedidos.forEach(p => nuevosMap.set(String(p.id), p));
             
+            // Eliminar tarjetas que ya no existen
             grid.querySelectorAll('.order-card').forEach(card => {
                 const id = card.getAttribute('data-id');
                 if (id && !nuevosMap.has(id)) {
@@ -1331,6 +1298,7 @@
                 }
             });
             
+            // Insertar o actualizar tarjetas
             nuevosPedidos.forEach((pedido, index) => {
                 const id = String(pedido.id);
                 const existingCard = orderElementsCache.get(id);
@@ -1389,10 +1357,14 @@
         // RENDER PRINCIPAL                             //
         // ============================================ //
         async function renderizar() {
+            if (estaRenderizando) return;
+            estaRenderizando = true;
+            
             try {
                 const pedidos = await getPedidosOnline();
                 const idsActuales = pedidos.map(p => String(p.id));
                 
+                // Limpiar timers de pedidos que ya no existen
                 Object.keys(pedidosTimers).forEach(id => {
                     if (!idsActuales.includes(id)) {
                         detenerAlarma(id);
@@ -1405,6 +1377,7 @@
                 
                 const activos = pedidos.filter(p => ['nuevo', 'preparando', 'listo'].includes(p.estado));
                 
+                // Notificar nuevos pedidos
                 activos.forEach(p => {
                     const pid = String(p.id);
                     if (p.estado === 'nuevo' && !nuevosNotificados[pid]) {
@@ -1416,6 +1389,7 @@
                     }
                 });
                 
+                // Iniciar timers para pedidos activos
                 activos.forEach(p => {
                     const pid = String(p.id);
                     if (!pedidosTimers[pid] && p.estado !== 'listo') {
@@ -1424,10 +1398,12 @@
                     }
                 });
                 
+                // Actualizar estadísticas
                 document.getElementById('pendientesCount').textContent = activos.filter(p => p.estado === 'nuevo').length;
                 document.getElementById('preparandoCount').textContent = activos.filter(p => p.estado === 'preparando').length;
                 document.getElementById('listosCount').textContent = activos.filter(p => p.estado === 'listo').length;
                 
+                // Detectar retrasos
                 const retrasadosActuales = {};
                 Object.keys(pedidosTimers).forEach(id => {
                     const timestamp = pedidosTimers[id];
@@ -1443,6 +1419,7 @@
                     }
                 });
                 
+                // Limpiar retrasos que ya no existen
                 Object.keys(retrasosNotificados).forEach(id => {
                     if (!retrasadosActuales[id]) {
                         delete retrasosNotificados[id];
@@ -1460,11 +1437,14 @@
                     retrasadosBadge.classList.remove('alerta-retraso');
                 }
                 
+                // Ordenar y renderizar
                 activos.sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
                 actualizarGridDiferencial(activos);
                 
             } catch (error) {
                 console.error('Error al renderizar:', error);
+            } finally {
+                estaRenderizando = false;
             }
         }
 
@@ -1504,6 +1484,9 @@
                             if (timerContainer.classList.contains('retrasado')) {
                                 timerContainer.classList.remove('retrasado');
                             }
+                            if (excesoSpan) {
+                                excesoSpan.textContent = '';
+                            }
                         }
                     }
                 }
@@ -1521,7 +1504,7 @@
         }, { once: true });
 
         setInterval(actualizarTemporizadores, 1000);
-        setInterval(renderizar, 10000);
+        setInterval(renderizar, 5000);
         renderizar();
     </script>
 </body>

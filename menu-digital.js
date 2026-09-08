@@ -10,6 +10,44 @@ let currentProduct = null;
 let maxSaboresPermitidos = 0;
 let minSaboresPermitidos = 1;
 
+// ============================================ //
+// SABORES DE ALITAS - CONFIGURACIÓN COMPLETA   //
+// ============================================ //
+
+const saboresAlitasDigital = {
+    16: ['BBQ Clásica', 'BBQ Picante', 'BBQ Miel', 'Lemon Pepper'],
+    17: ['BBQ Clásica', 'BBQ Picante', 'BBQ Miel', 'Buffalo Suave', 'Buffalo Medio', 'Buffalo Extremo'],
+    18: ['BBQ Clásica', 'BBQ Picante', 'BBQ Miel', 'Buffalo Suave', 'Buffalo Medio', 'Buffalo Extremo', 'Mango Habanero'],
+    19: ['BBQ Clásica', 'BBQ Picante', 'BBQ Miel', 'Buffalo Suave', 'Buffalo Medio', 'Lemon Pepper', 'Mango Habanero'],
+    20: ['BBQ Clásica', 'BBQ Picante', 'BBQ Miel', 'Buffalo Suave', 'Buffalo Medio', 'Buffalo Extremo', 'Lemon Pepper', 'Mango Habanero', 'Korean BBQ']
+};
+
+const iconosSaboresDigital = {
+    'BBQ': '🔥',
+    'BBQ Clásica': '🔥',
+    'BBQ Picante': '🌶️',
+    'BBQ Miel': '🍯',
+    'Buffalo Suave': '🐃',
+    'Buffalo Medio': '🔥',
+    'Buffalo Extremo': '🌶️',
+    'Lemon Pepper': '🍋',
+    'Mango Habanero': '🥭',
+    'Korean BBQ': '🇰🇷'
+};
+
+const descripcionesSabores = {
+    'BBQ': 'Clásica barbacoa ahumada',
+    'BBQ Clásica': 'Clásica barbacoa ahumada',
+    'BBQ Picante': 'Barbacoa con toque picante',
+    'BBQ Miel': 'Dulce y ahumado',
+    'Buffalo Suave': 'Picante suave',
+    'Buffalo Medio': 'Picante medio',
+    'Buffalo Extremo': 'Muy picante',
+    'Lemon Pepper': 'Cítrico y especiado',
+    'Mango Habanero': 'Dulce con picante',
+    'Korean BBQ': 'Estilo coreano'
+};
+
 const urlParams = new URLSearchParams(window.location.search);
 mesaActual = urlParams.get('mesa') || '1';
 
@@ -51,11 +89,11 @@ function getMenuData() {
             precio: 6.00, 
             categoria: "alitas", 
             emoji: "🍗", 
-            img: "https://images.unsplash.com/photo-1605710379250-f332254b96de?w=200", 
-            desc: "8 piezas · Elige 1-2 sabores",
+            img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFaNb8rC9kBlu4ffn5DiP2vsvxhf8KCwcCkk2kcPUoRvadVgJZE-3jAa_C&s=10", 
+            desc: "8 piezas · Elige 1 sabor",
             piezas: 8,
             saboresMin: 1,
-            saboresMax: 2
+            saboresMax: 1
         },
         { 
             id: 17, 
@@ -63,10 +101,10 @@ function getMenuData() {
             precio: 10.00, 
             categoria: "alitas", 
             emoji: "🍗", 
-            img: "https://images.unsplash.com/photo-1605710379250-f332254b96de?w=200", 
-            desc: "16 piezas · Elige 2-3 sabores",
+            img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFaNb8rC9kBlu4ffn5DiP2vsvxhf8KCwcCkk2kcPUoRvadVgJZE-3jAa_C&s=10", 
+            desc: "16 piezas · Elige 1-3 sabores",
             piezas: 16,
-            saboresMin: 2,
+            saboresMin: 1,
             saboresMax: 3
         },
         { 
@@ -75,10 +113,10 @@ function getMenuData() {
             precio: 14.00, 
             categoria: "alitas", 
             emoji: "🍗", 
-            img: "https://images.unsplash.com/photo-1605710379250-f332254b96de?w=200", 
-            desc: "24 piezas · Elige 2-4 sabores",
+            img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFaNb8rC9kBlu4ffn5DiP2vsvxhf8KCwcCkk2kcPUoRvadVgJZE-3jAa_C&s=10", 
+            desc: "24 piezas · Elige 1-4 sabores",
             piezas: 24,
-            saboresMin: 2,
+            saboresMin: 1,
             saboresMax: 4
         },
         { 
@@ -87,10 +125,10 @@ function getMenuData() {
             precio: 16.00, 
             categoria: "alitas", 
             emoji: "🍗", 
-            img: "https://images.unsplash.com/photo-1605710379250-f332254b96de?w=200", 
-            desc: "30 piezas · Elige 2-4 sabores",
+            img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFaNb8rC9kBlu4ffn5DiP2vsvxhf8KCwcCkk2kcPUoRvadVgJZE-3jAa_C&s=10", 
+            desc: "30 piezas · Elige 1-4 sabores",
             piezas: 30,
-            saboresMin: 2,
+            saboresMin: 1,
             saboresMax: 4
         },
         { 
@@ -99,10 +137,10 @@ function getMenuData() {
             precio: 21.00, 
             categoria: "alitas", 
             emoji: "🍗", 
-            img: "https://images.unsplash.com/photo-1605710379250-f332254b96de?w=200", 
-            desc: "40 piezas · Elige 3-5 sabores",
+            img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSFaNb8rC9kBlu4ffn5DiP2vsvxhf8KCwcCkk2kcPUoRvadVgJZE-3jAa_C&s=10", 
+            desc: "40 piezas · Elige 1-5 sabores",
             piezas: 40,
-            saboresMin: 3,
+            saboresMin: 1,
             saboresMax: 5
         },
 
@@ -131,10 +169,12 @@ function getMenuData() {
         { id: 38, nombre: "MAYONESA TITO", precio: 2.00, categoria: "extras", emoji: "🫙", img: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=200", desc: "" },
 
         // BEBIDAS
-        { id: 39, nombre: "LIMONADA", precio: 2.50, categoria: "bebidas", emoji: "🍋", img: "https://images.unsplash.com/photo-1621263764928-df1444c5e859?w=200", desc: "Natural" },
-        { id: 40, nombre: "JARRA LIMONADA", precio: 5.00, categoria: "bebidas", emoji: "🍋", img: "https://images.unsplash.com/photo-1621263764928-df1444c5e859?w=200", desc: "" },
-        { id: 41, nombre: "COCA-COLA", precio: 1.50, categoria: "bebidas", emoji: "🥤", img: "https://images.unsplash.com/photo-1554866585-cd94860890b7?w=200", desc: "" },
-        { id: 42, nombre: "AGUA", precio: 1.00, categoria: "bebidas", emoji: "💧", img: "https://images.unsplash.com/photo-1616118132534-381148898bb4?w=200", desc: "" }
+        { id: 39, nombre: "JARRA LIMONADA", precio: 2.50, categoria: "bebidas", emoji: "🍋", img: "https://images.unsplash.com/photo-1621263764928-df1444c5e859?w=200", desc: "Natural" },
+        { id: 40, nombre: "JARRA LIMONADA FRESH", precio: 5.00, categoria: "bebidas", emoji: "🍋", img: "https://images.unsplash.com/photo-1621263764928-df1444c5e859?w=200", desc: "" },
+        { id: 41, nombre: "JARRA LIMONADA ROSADA", precio: 5.00, categoria: "bebidas", emoji: "🍋", img: "https://images.unsplash.com/photo-1621263764928-df1444c5e859?w=200", desc: "" },
+        { id: 42, nombre: "JARRA LIMONADA FRUTOS ROJOS", precio: 5.00, categoria: "bebidas", emoji: "🍋", img: "https://images.unsplash.com/photo-1621263764928-df1444c5e859?w=200", desc: "" },
+        { id: 43, nombre: "COCA-COLA", precio: 1.50, categoria: "bebidas", emoji: "🥤", img: "https://images.unsplash.com/photo-1554866585-cd94860890b7?w=200", desc: "" },
+        { id: 44, nombre: "AGUA", precio: 1.00, categoria: "bebidas", emoji: "💧", img: "https://images.unsplash.com/photo-1616118132534-381148898bb4?w=200", desc: "" }
     ];
 }
 
@@ -164,10 +204,9 @@ function renderProducts() {
     if (!grid) return;
     
     grid.innerHTML = products.map(p => {
-        // Mostrar información de sabores en el producto si es alita
         let infoSabores = '';
         if (p.categoria === 'alitas') {
-            infoSabores = `<div class="product-desc" style="color:var(--orange-light);font-size:0.6rem;margin-top:2px;">
+            infoSabores = `<div class="product-desc" style="color:var(--fire-light);font-size:0.6rem;margin-top:2px;">
                 🍗 ${p.piezas} piezas · ${p.saboresMin}-${p.saboresMax} sabores
             </div>`;
         }
@@ -192,7 +231,7 @@ function addToCart(id) {
     const p = getMenuData().find(x => x.id === id);
     if (!p) return;
     
-    if (p.categoria === 'alitas') {
+    if (p.categoria === 'alitas' && saboresAlitasDigital[id]) {
         currentProduct = p;
         maxSaboresPermitidos = p.saboresMax || 5;
         minSaboresPermitidos = p.saboresMin || 1;
@@ -228,22 +267,72 @@ function agregarAlCarrito(p, saboresStr) {
     if (navigator.vibrate) navigator.vibrate(10);
 }
 
-// ==================== MODAL DE SABORES CON VALIDACIÓN ====================
+// ==================== MODAL DE SABORES DINÁMICO ====================
 function openSaborModal() {
     saborSeleccionado = [];
-    document.querySelectorAll('.sabor-card').forEach(card => {
-        card.classList.remove('selected');
-    });
-    updateSelectedList();
+    
+    // Obtener sabores del producto actual
+    const sabores = currentProduct ? saboresAlitasDigital[currentProduct.id] : [];
+    const piezas = currentProduct ? currentProduct.piezas : 0;
+    const min = currentProduct ? currentProduct.saboresMin : 1;
+    const max = currentProduct ? currentProduct.saboresMax : 5;
+    
+    // Generar grid de sabores dinámicamente
+    const grid = document.getElementById('saboresGrid');
+    if (grid) {
+        grid.innerHTML = sabores.map((sabor, index) => {
+            const icono = iconosSaboresDigital[sabor] || '🍗';
+            const desc = descripcionesSabores[sabor] || 'Sabor premium';
+            const id = 'sabor_' + Date.now() + '_' + index;
+            return `
+                <div class="sabor-card" data-sabor="${sabor}" data-id="${id}" onclick="toggleSaborCard(this)">
+                    <div class="sabor-emoji">${icono}</div>
+                    <div class="sabor-nombre">${sabor}</div>
+                    <div class="sabor-desc">${desc}</div>
+                    <div class="sabor-check">✓</div>
+                </div>
+            `;
+        }).join('');
+    }
+    
+    // Actualizar información de sabores
     actualizarInfoSabores();
+    
+    // Resetear lista de seleccionados
+    const container = document.getElementById('selectedSaboresList');
+    if (container) {
+        container.innerHTML = '<span style="color:var(--text-light);font-size:13px;">Ningún sabor seleccionado</span>';
+    }
+    
     document.getElementById('modalSabores').style.display = 'flex';
     document.body.classList.add('no-scroll');
+}
+
+function toggleSaborCard(element) {
+    const sabor = element.dataset.sabor;
+    const max = maxSaboresPermitidos || 5;
+    
+    if (element.classList.contains('selected')) {
+        element.classList.remove('selected');
+        saborSeleccionado = saborSeleccionado.filter(s => s.nombre !== sabor);
+    } else {
+        if (saborSeleccionado.length >= max) {
+            showToast(`⚠️ Máximo ${max} sabor${max > 1 ? 'es' : ''} permitido${max > 1 ? 's' : ''}`);
+            element.style.animation = 'shake 0.4s ease';
+            setTimeout(() => { element.style.animation = ''; }, 400);
+            return;
+        }
+        element.classList.add('selected');
+        saborSeleccionado.push({ nombre: sabor });
+    }
+    updateSelectedList();
 }
 
 function closeSaborModal() {
     document.getElementById('modalSabores').style.display = 'none';
     document.body.classList.remove('no-scroll');
     currentProduct = null;
+    saborSeleccionado = [];
 }
 
 function actualizarInfoSabores() {
@@ -256,16 +345,22 @@ function actualizarInfoSabores() {
         const max = currentProduct.saboresMax || 5;
         const seleccionados = saborSeleccionado.length;
         
-        let mensaje = `🍗 ${piezas} piezas · `;
-        if (min === max) {
-            mensaje += `Elige exactamente ${min} sabor${min > 1 ? 'es' : ''}`;
-        } else {
-            mensaje += `Elige de ${min} a ${max} sabores`;
-        }
-        mensaje += ` (${seleccionados} seleccionado${seleccionados !== 1 ? 's' : ''})`;
-        
-        infoContainer.textContent = mensaje;
-        infoContainer.style.color = seleccionados >= min && seleccionados <= max ? '#27ae60' : '#e67e22';
+        let html = `
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;width:100%;">
+                <div class="producto-preview">
+                    <span class="emoji">${currentProduct.emoji}</span>
+                    <span class="nombre">${currentProduct.nombre}</span>
+                    <span class="precio">$${currentProduct.precio.toFixed(2)}</span>
+                </div>
+                <div class="info-text">
+                    🍗 ${piezas} piezas · 
+                    ${min === max ? `Elige exactamente <span class="highlight">${min}</span> sabor${min > 1 ? 'es' : ''}` : 
+                    `Elige de <span class="highlight">${min}</span> a <span class="highlight">${max}</span> sabores`}
+                    · <span class="seleccionados">${seleccionados}</span> seleccionado${seleccionados !== 1 ? 's' : ''}
+                </div>
+            </div>
+        `;
+        infoContainer.innerHTML = html;
     }
 }
 
@@ -289,13 +384,13 @@ function updateSelectedList() {
 }
 
 function removeSabor(index) {
+    const sabor = saborSeleccionado[index];
+    if (!sabor) return;
+    
     saborSeleccionado.splice(index, 1);
-    const saboresNombres = saborSeleccionado.map(s => s.nombre);
+    
     document.querySelectorAll('.sabor-card').forEach(card => {
-        const saborNombre = card.dataset.sabor;
-        if (saboresNombres.includes(saborNombre)) {
-            card.classList.add('selected');
-        } else {
+        if (card.dataset.sabor === sabor.nombre) {
             card.classList.remove('selected');
         }
     });
@@ -312,6 +407,11 @@ function confirmarSabores() {
     // VALIDACIÓN: Cantidad mínima
     if (seleccionados < min) {
         showToast(`⚠️ Selecciona al menos ${min} sabor${min > 1 ? 'es' : ''} para tus alitas`);
+        const grid = document.getElementById('saboresGrid');
+        if (grid) {
+            grid.style.animation = 'shake 0.4s ease';
+            setTimeout(() => { grid.style.animation = ''; }, 400);
+        }
         return;
     }
     
@@ -363,7 +463,7 @@ function renderCartItems() {
         <div class="cart-item-line">
             <div>
                 <strong>${i.emoji} ${i.nombre}</strong>
-                ${i.sabor ? `<br><small style="color:var(--orange-light);">🔥 ${i.sabor}</small>` : ''}
+                ${i.sabor ? `<br><small style="color:var(--fire);">🔥 ${i.sabor}</small>` : ''}
                 ${i.piezas ? `<br><small style="color:var(--text-light);">🍗 ${i.piezas} piezas</small>` : ''}
                 <br><small>$${i.precio.toFixed(2)} c/u</small>
             </div>
@@ -488,32 +588,6 @@ document.addEventListener('DOMContentLoaded', () => {
         `).join('');
     }
     
-    // Eventos del modal de sabores
-    const saboresGrid = document.getElementById('saboresGrid');
-    if (saboresGrid) {
-        saboresGrid.addEventListener('click', (e) => {
-            const saborCard = e.target.closest('.sabor-card');
-            if (saborCard) {
-                const sabor = saborCard.dataset.sabor;
-                const id = saborCard.dataset.id;
-                const max = maxSaboresPermitidos || 5;
-                
-                if (saborCard.classList.contains('selected')) {
-                    saborCard.classList.remove('selected');
-                    saborSeleccionado = saborSeleccionado.filter(s => s.nombre !== sabor);
-                } else {
-                    if (saborSeleccionado.length >= max) {
-                        showToast(`⚠️ Máximo ${max} sabor${max > 1 ? 'es' : ''} permitido${max > 1 ? 's' : ''}`);
-                        return;
-                    }
-                    saborCard.classList.add('selected');
-                    saborSeleccionado.push({ id: id, nombre: sabor });
-                }
-                updateSelectedList();
-            }
-        });
-    }
-    
     // Cerrar modal de sabores al hacer clic fuera
     const modal = document.getElementById('modalSabores');
     if (modal) {
@@ -528,3 +602,19 @@ document.addEventListener('DOMContentLoaded', () => {
     updateCartFloat();
     updateCartCount();
 });
+
+// ==================== ESTILOS ADICIONALES PARA SHAKE ====================
+const styleShake = document.createElement('style');
+styleShake.textContent = `
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        20% { transform: translateX(-8px); }
+        40% { transform: translateX(8px); }
+        60% { transform: translateX(-5px); }
+        80% { transform: translateX(5px); }
+    }
+`;
+if (!document.querySelector('style[data-shake]')) {
+    styleShake.setAttribute('data-shake', 'true');
+    document.head.appendChild(styleShake);
+}

@@ -24,6 +24,7 @@
                 <button class="sb-btn" onclick="switchView('mesas')" title="Mesas" aria-label="Mesas">🪑</button>
                 <button class="sb-btn" onclick="switchView('cocina')" title="Cocina" aria-label="Cocina">👨‍🍳</button>
                 <button class="sb-btn" onclick="toggleDashboard()" title="Dashboard" aria-label="Dashboard">📊</button>
+                <button class="sb-btn" onclick="window.location.href='reportes.html'" title="Reportes" aria-label="Reportes">📊</button>
             </nav>
             <button class="sb-logout" onclick="logout()" title="Cerrar sesión" aria-label="Cerrar sesión">🚪</button>
         </aside>
@@ -92,23 +93,34 @@
                 </div>
             </div>
 
+            <!-- VISTA DE MESAS CON PEDIDOS PARA LLEVAR -->
             <div class="mesas-view-premium" id="viewMesas" style="display:none;">
                 <div class="mesas-view-header">
                     <h2>🪑 Mesas del Restaurante</h2>
                     <button class="btn-add-premium" onclick="agregarMesa()">+ Nueva Mesa</button>
                 </div>
                 <div class="mesas-grid-premium" id="mesasGrid"></div>
+
+                <!-- Pedidos para Llevar / Delivery -->
+                <div style="margin-top:30px;border-top:2px solid var(--accent-500);padding-top:20px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+                        <h2 style="color:var(--text-primary);font-weight:800;font-size:1.2rem;display:flex;align-items:center;gap:10px;">
+                            🛵 Pedidos para Llevar / Delivery
+                            <span style="font-size:0.7rem;background:var(--accent-500);color:#fff;padding:2px 12px;border-radius:30px;" id="paraLLevarCount">0</span>
+                        </h2>
+                        <button class="btn-add-premium" onclick="limpiarPedidosLlevar()" style="background:var(--danger-500);">
+                            🗑️ Limpiar
+                        </button>
+                    </div>
+                    <div class="mesas-grid-premium" id="pedidosLlevarGrid"></div>
+                </div>
             </div>
         </main>
     </div>
 
-    <!-- ============================================ -->
-    <!-- NUEVO MODAL DE SABORES - DISEÑO PREMIUM     -->
-    <!-- ============================================ -->
+    <!-- MODAL DE SABORES -->
     <div id="saborModal" class="sabor-modal-overlay">
         <div class="sabor-modal-container">
-            
-            <!-- HEADER CON PROGRESO -->
             <div class="sabor-modal-header">
                 <div class="sabor-header-left">
                     <span class="sabor-header-icon">🍗</span>
@@ -124,8 +136,6 @@
                     </svg>
                 </button>
             </div>
-
-            <!-- INFO DEL PRODUCTO -->
             <div class="sabor-producto-info">
                 <div class="sabor-producto-card">
                     <div class="sabor-producto-emoji" id="saborProductoEmoji">🍗</div>
@@ -138,8 +148,6 @@
                     </div>
                 </div>
             </div>
-
-            <!-- CONTADOR DE SELECCIÓN -->
             <div class="sabor-counter-container">
                 <div class="sabor-counter-box">
                     <span class="sabor-counter-label">Sabores seleccionados</span>
@@ -153,94 +161,11 @@
                 </div>
                 <div class="sabor-counter-hint" id="saborCounterHint">Elige de 1 a 5 sabores</div>
             </div>
-
-            <!-- GRID DE SABORES -->
             <div class="sabor-grid-container">
                 <div class="sabor-grid" id="saborGrid">
-                    <div class="sabor-item" data-sabor="BBQ" data-id="1" onclick="seleccionarNuevoSabor(this)">
-                        <div class="sabor-item-icon">🍖</div>
-                        <div class="sabor-item-info">
-                            <span class="sabor-item-name">BBQ</span>
-                            <span class="sabor-item-desc">Clásica barbacoa</span>
-                        </div>
-                        <div class="sabor-item-check">✓</div>
-                    </div>
-                    <div class="sabor-item" data-sabor="BBQ Picante" data-id="2" onclick="seleccionarNuevoSabor(this)">
-                        <div class="sabor-item-icon">🌶️</div>
-                        <div class="sabor-item-info">
-                            <span class="sabor-item-name">BBQ Picante</span>
-                            <span class="sabor-item-desc">Toque picante</span>
-                        </div>
-                        <div class="sabor-item-check">✓</div>
-                    </div>
-                    <div class="sabor-item" data-sabor="Mostaza y Miel" data-id="3" onclick="seleccionarNuevoSabor(this)">
-                        <div class="sabor-item-icon">🍯</div>
-                        <div class="sabor-item-info">
-                            <span class="sabor-item-name">Mostaza y Miel</span>
-                            <span class="sabor-item-desc">Dulce y suave</span>
-                        </div>
-                        <div class="sabor-item-check">✓</div>
-                    </div>
-                    <div class="sabor-item" data-sabor="Maracuyá" data-id="4" onclick="seleccionarNuevoSabor(this)">
-                        <div class="sabor-item-icon">🥭</div>
-                        <div class="sabor-item-info">
-                            <span class="sabor-item-name">Maracuyá</span>
-                            <span class="sabor-item-desc">Agridulce tropical</span>
-                        </div>
-                        <div class="sabor-item-check">✓</div>
-                    </div>
-                    <div class="sabor-item" data-sabor="Parmesano" data-id="5" onclick="seleccionarNuevoSabor(this)">
-                        <div class="sabor-item-icon">🧀</div>
-                        <div class="sabor-item-info">
-                            <span class="sabor-item-name">Parmesano</span>
-                            <span class="sabor-item-desc">Queso crujiente</span>
-                        </div>
-                        <div class="sabor-item-check">✓</div>
-                    </div>
-                    <div class="sabor-item" data-sabor="Buffalo Suave" data-id="6" onclick="seleccionarNuevoSabor(this)">
-                        <div class="sabor-item-icon">🐃</div>
-                        <div class="sabor-item-info">
-                            <span class="sabor-item-name">Buffalo Suave</span>
-                            <span class="sabor-item-desc">Toque suave</span>
-                        </div>
-                        <div class="sabor-item-check">✓</div>
-                    </div>
-                    <div class="sabor-item" data-sabor="Buffalo Medio" data-id="7" onclick="seleccionarNuevoSabor(this)">
-                        <div class="sabor-item-icon">🔥</div>
-                        <div class="sabor-item-info">
-                            <span class="sabor-item-name">Buffalo Medio</span>
-                            <span class="sabor-item-desc">Picante medio</span>
-                        </div>
-                        <div class="sabor-item-check">✓</div>
-                    </div>
-                    <div class="sabor-item" data-sabor="Buffalo Extremo" data-id="8" onclick="seleccionarNuevoSabor(this)">
-                        <div class="sabor-item-icon">🌶️</div>
-                        <div class="sabor-item-info">
-                            <span class="sabor-item-name">Buffalo Extremo</span>
-                            <span class="sabor-item-desc">Muy picante</span>
-                        </div>
-                        <div class="sabor-item-check">✓</div>
-                    </div>
-                    <div class="sabor-item" data-sabor="Lemon Pepper" data-id="9" onclick="seleccionarNuevoSabor(this)">
-                        <div class="sabor-item-icon">🍋</div>
-                        <div class="sabor-item-info">
-                            <span class="sabor-item-name">Lemon Pepper</span>
-                            <span class="sabor-item-desc">Cítrico y especiado</span>
-                        </div>
-                        <div class="sabor-item-check">✓</div>
-                    </div>
-                    <div class="sabor-item" data-sabor="Mango Habanero" data-id="10" onclick="seleccionarNuevoSabor(this)">
-                        <div class="sabor-item-icon">🥭</div>
-                        <div class="sabor-item-info">
-                            <span class="sabor-item-name">Mango Habanero</span>
-                            <span class="sabor-item-desc">Dulce con picante</span>
-                        </div>
-                        <div class="sabor-item-check">✓</div>
-                    </div>
+                    <!-- Los sabores se cargan dinámicamente -->
                 </div>
             </div>
-
-            <!-- SABORES SELECCIONADOS -->
             <div class="sabor-selected-container">
                 <div class="sabor-selected-header">
                     <span>📋 Sabores seleccionados</span>
@@ -250,8 +175,6 @@
                     <span class="sabor-selected-empty">Ningún sabor seleccionado</span>
                 </div>
             </div>
-
-            <!-- BOTONES DE ACCIÓN -->
             <div class="sabor-modal-footer">
                 <button class="sabor-btn-cancel" onclick="cerrarNuevoSabor()">Cancelar</button>
                 <button class="sabor-btn-confirm" onclick="confirmarNuevosSabores()" disabled>
@@ -261,7 +184,6 @@
                     </svg>
                 </button>
             </div>
-
         </div>
     </div>
 

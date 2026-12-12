@@ -208,32 +208,10 @@ footer a { color: var(--ink-2); }
         const r = await api('/api/publico/pedidos', { method: 'POST', body: { tipo, mesa, cliente, items: cart.paraEnviar(), notas: $('#r-not', d).value } });
         const seguidos = (store.get('tito_seguimiento') || []).filter(x => Date.now() - x.t < 6 * 3600e3);
         seguidos.push({ token: r.token, t: Date.now() }); store.set('tito_seguimiento', seguidos);
-        cart.vaciar(); d.close(); seguir(r.token);
+        cart.vaciar(); d.close(); location.href = '/seguimiento/' + r.token;
       } catch (er) { fallo(er); $('#r-ok', d).disabled = false; }
     };
   };
-
-  /* ---------- Seguimiento del pedido ---------- */
-  const PASOS = ['nuevo', 'preparando', 'listo', 'entregado'];
-  const TXT = { nuevo: 'Recibimos tu pedido', preparando: 'Lo estamos preparando', listo: '¡Tu pedido está listo!', entregado: 'Pedido entregado', cancelado: 'Pedido cancelado' };
-  function seguir(token) {
-    let timer;
-    const d = modal({ titulo: 'Seguimiento', cuerpo: '<div id="tk"><div class="loading"><div class="spinner"></div></div></div>', pie: '<button class="btn btn-block" data-x>Volver al menú</button>', alCerrar: () => clearTimeout(timer) });
-    const tick = async () => {
-      try {
-        const p = await api('/api/publico/pedidos/' + token);
-        const idx = PASOS.indexOf(p.estado);
-        $('#tk', d).innerHTML = `<p class="muted" style="text-align:center">Pedido</p><div class="track-num">#${pad(p.numero)}</div>
-          <h3 style="text-align:center;margin:8px 0 16px">${TXT[p.estado]}</h3>
-          ${p.estado === 'cancelado' ? `<div class="notice">${icon('alert')}<span>${esc(p.cancelado_motivo || 'Comunícate con el local.')}</span></div>` :
-          `<div class="steps">${['Recibido', 'Preparando', 'Listo', 'Entregado'].map((s, i) => `<div class="${i <= idx ? 'on' : ''}"><i></i>${s}</div>`).join('')}</div>`}
-          <div class="totals" style="margin-top:16px">${p.items.map(it => `<div><span>${it.cantidad} × ${esc(it.nombre)}${it.sabores ? ' · ' + esc(it.sabores) : ''}</span><span>${money(it.precio * it.cantidad)}</span></div>`).join('')}<div class="grand"><span>Total</span><span>${money(p.total)}</span></div></div>`;
-        if (!['entregado', 'cancelado'].includes(p.estado)) timer = setTimeout(tick, 6000);
-        else if (p.estado === 'entregado') store.set('tito_seguimiento', (store.get('tito_seguimiento') || []).filter(x => x.token !== token));
-      } catch (e) { $('#tk', d).innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
-    };
-    tick();
-  }
 
   (async () => {
     try {
@@ -248,7 +226,7 @@ footer a { color: var(--ink-2); }
       cart.lineas = cart.lineas.filter(l => { const p = menu.productos.find(x => x.id === l.producto_id && x.disponible); if (p) l.precio = T.precioLinea(p, l.variante, l.sabores, menu.precio_sabor_extra); return !!p; });
       pintarModo(); pintarMenu(); pintarBarra();
       const pendiente = (store.get('tito_seguimiento') || []).filter(x => Date.now() - x.t < 6 * 3600e3).pop();
-      if (pendiente) { $('#seg').hidden = false; $('#seg').innerHTML = icon('clock', 'i-sm') + 'Mi pedido'; $('#seg').onclick = e => { e.preventDefault(); seguir(pendiente.token); }; }
+      if (pendiente) { $('#seg').hidden = false; $('#seg').innerHTML = icon('clock', 'i-sm') + 'Mi pedido'; $('#seg').href = '/seguimiento/' + pendiente.token; }
     } catch (e) { $('#secciones').innerHTML = `<div class="empty">${icon('alert')}<strong>No pudimos cargar el menú</strong><span>${esc(e.message)}</span></div>`; }
   })();
 }

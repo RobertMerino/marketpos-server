@@ -29,6 +29,11 @@ PAGES = os.path.join(BASE, "paginas")
 STATIC = os.path.join(BASE, "static")
 UPLOADS = os.path.join(STATIC, "img", "productos")
 PORT = int(os.environ.get("PORT", 5000))
+try:  # zona horaria del local; cámbiala con la variable TITO_ZONA si hace falta
+    from zoneinfo import ZoneInfo
+    ZONA = ZoneInfo(os.environ.get("TITO_ZONA", "America/Guayaquil"))
+except Exception:  # sin datos de zonas (instala tzdata): se usa la hora del equipo
+    ZONA = None
 
 os.makedirs(DATA, exist_ok=True)
 
@@ -198,7 +203,16 @@ def q(sql, args=(), one=False):
 
 
 def ahora():
-    return datetime.now().isoformat(timespec="seconds")
+    return ahora_local().isoformat(timespec="seconds")
+
+
+def ahora_local():
+    """Hora del restaurante, sin importar en qué país esté el servidor (Render usa UTC)."""
+    return datetime.now(ZONA).replace(tzinfo=None) if ZONA else datetime.now()
+
+
+def hoy():
+    return ahora_local().date()
 
 
 def init_db():
@@ -388,6 +402,11 @@ def menu_qr():
     return pagina("menu.html")
 
 
+@app.route("/seguimiento/<token>")
+def seguimiento_page(token):
+    return pagina("seguimiento.html")
+
+
 @app.route("/login")
 def login_page():
     u = usuario_actual()
@@ -515,7 +534,7 @@ def variantes_de(p):
 def promo_alitas_hoy(a=None):
     a = a or ajustes()
     dias = {d.strip() for d in (a.get("dias_promo_alitas") or "").split(",")}
-    return str(date.today().isoweekday()) in dias
+    return str(hoy().isoweekday()) in dias
 
 
 @app.get("/api/menu")
@@ -593,8 +612,8 @@ def armar_items(items_in, publico):
 
 
 def siguiente_numero_pedido():
-    hoy = date.today().isoformat()
-    n = q("SELECT COALESCE(MAX(numero),0) AS n FROM pedidos WHERE substr(creado,1,10)=?", (hoy,), one=True)["n"]
+    dia = hoy().isoformat()
+    n = q("SELECT COALESCE(MAX(numero),0) AS n FROM pedidos WHERE substr(creado,1,10)=?", (dia,), one=True)["n"]
     return n + 1
 
 
@@ -644,7 +663,6 @@ def pedidos_completos(where="1=1", args=(), orden="p.creado DESC", limite=500):
         for p in pedidos:
             p["items"] = por.get(p["id"], [])
             p["pagado"] = p["venta_id"] is not None
-            p.pop("token", None)
     return pedidos
 
 
@@ -663,11 +681,16 @@ def api_pedido_publico():
 
 @app.get("/api/publico/pedidos/<token>")
 def api_seguimiento(token):
-    p = q("SELECT id, numero, estado, tipo, mesa, total, creado, cancelado_motivo FROM pedidos WHERE token=?",
+    p = q("SELECT id, numero, estado, tipo, mesa, total, creado, preparando_en, listo_en, entregado_en,"
+          " cancelado_motivo, cliente_nombre, direccion, ubicacion, notas, venta_id FROM pedidos WHERE token=?",
           (token,), one=True)
     if not p:
         raise ErrorAPI("Pedido no encontrado.", 404)
-    p["items"] = q("SELECT nombre, cantidad, sabores, precio FROM pedido_items WHERE pedido_id=?", (p.pop("id"),))
+    p["items"] = q("SELECT nombre, cantidad, sabores, nota, precio FROM pedido_items WHERE pedido_id=?", (p.pop("id"),))
+    p["pagado"] = p.pop("venta_id") is not None
+    a = ajustes()
+    p["negocio"] = {k: a.get(k, "") for k in ("nombre", "telefono", "whatsapp", "direccion", "horario")}
+    p["ahora"] = ahora()  # para que el contador no dependa del reloj del celular
     return jsonify(p)
 
 
@@ -681,7 +704,7 @@ def api_pedidos():
         return jsonify(pedidos_completos("p.venta_id IS NULL AND p.estado != 'cancelado'", orden="p.creado ASC"))
     if vista == "entregados_hoy":
         return jsonify(pedidos_completos("p.estado='entregado' AND substr(p.creado,1,10)=?",
-                                         (date.today().isoformat(),), limite=60))
+                                         (hoy().isoformat(),), limite=60))
     raise ErrorAPI("Vista no válida.")
 
 
@@ -887,10 +910,10 @@ def api_anular(vid):
 # --------------------------------------------------------------------------- #
 
 def rango():
-    hoy = date.today()
+    dia = hoy()
     try:
-        desde = date.fromisoformat(request.args.get("desde") or hoy.isoformat())
-        hasta = date.fromisoformat(request.args.get("hasta") or hoy.isoformat())
+        desde = date.fromisoformat(request.args.get("desde") or dia.isoformat())
+        hasta = date.fromisoformat(request.args.get("hasta") or dia.isoformat())
     except ValueError:
         raise ErrorAPI("Fecha no válida.")
     if hasta < desde:
@@ -902,8 +925,8 @@ def puede_ver_reporte(desde, hasta):
     u = usuario_actual()
     if u["rol"] == "admin":
         return
-    hoy = date.today()
-    if u["rol"] == "cajero" and desde == hoy and hasta == hoy:
+    dia = hoy()
+    if u["rol"] == "cajero" and desde == dia and hasta == dia:
         return  # el cajero solo ve el cierre del día
     raise ErrorAPI("No tienes permiso para ver este reporte.", 403)
 
@@ -1058,7 +1081,7 @@ def api_inventario():
                   " WHERE control_stock=1 ORDER BY nombre")
     movs = q("SELECT m.*, p.nombre producto, u.nombre usuario FROM movimientos m JOIN productos p ON p.id=m.producto_id"
              " LEFT JOIN usuarios u ON u.id=m.usuario_id ORDER BY m.id DESC LIMIT 200")
-    desde = (date.today() - timedelta(days=6)).isoformat()
+    desde = (hoy() - timedelta(days=6)).isoformat()
     semana = q("SELECT substr(creado,1,10) dia, tipo, SUM(cantidad) c FROM movimientos WHERE creado>=? GROUP BY 1,2", (desde,))
     return jsonify(productos=productos, movimientos=movs, semana=semana)
 
@@ -1314,7 +1337,7 @@ def api_respaldo():
     with open(destino, "rb") as f:
         buf = io.BytesIO(f.read())
     os.remove(destino)
-    return send_file(buf, as_attachment=True, download_name=f"respaldo_tito_{date.today().isoformat()}.db",
+    return send_file(buf, as_attachment=True, download_name=f"respaldo_tito_{hoy().isoformat()}.db",
                      mimetype="application/octet-stream")
 
 
@@ -1322,7 +1345,7 @@ def respaldo_diario():
     """Copia de seguridad automática, una por día, guardando las últimas 14."""
     carpeta = os.path.join(DATA, "respaldos")
     os.makedirs(carpeta, exist_ok=True)
-    destino = os.path.join(carpeta, f"tito_{date.today().isoformat()}.db")
+    destino = os.path.join(carpeta, f"tito_{hoy().isoformat()}.db")
     if os.path.exists(DB_PATH) and not os.path.exists(destino):
         shutil.copy2(DB_PATH, destino)
     for viejo in sorted(os.listdir(carpeta))[:-14]:

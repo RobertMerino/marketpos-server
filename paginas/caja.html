@@ -30,7 +30,7 @@
 .acc li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; font-size: 14px; }
 .acc li small { display: block; color: var(--mute); font-size: 12px; }
 .acc li.info { display: block; padding-top: 8px; }
-.acc .comanda { font-size: 12px; color: var(--mute); padding: 8px 0 2px; display: flex; gap: 8px; align-items: center; border-top: 1px dashed var(--line); margin-top: 4px; }
+.acc .comanda { font-size: 12px; color: var(--mute); padding: 8px 0 2px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; white-space: nowrap; border-top: 1px dashed var(--line); margin-top: 4px; }
 .acc .comanda:first-child { border-top: 0; margin-top: 0; }
 .acc .bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--line); }
 .acc .bottom b { font-family: var(--display); font-size: 26px; }
@@ -54,7 +54,7 @@ details.more[open] summary { margin-bottom: 12px; }
   <div class="page-head">
     <div class="seg" id="tabs">
       <button data-t="venta" class="on"><svg class="i i-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nueva venta</button>
-      <button data-t="cuentas">Por cobrar <span class="count" id="n-cuentas">0</span></button>
+      <button data-t="cuentas">Pedidos y cuentas <span class="count" id="n-cuentas">0</span></button>
     </div>
     <div class="row"><span class="muted small" id="hoy"></span><button class="btn" id="cierre"></button></div>
   </div>
@@ -102,7 +102,7 @@ details.more[open] summary { margin-bottom: 12px; }
 {
   const { $, $$, esc, money, icon, api, toast, fallo, modal, confirmar, carrito, tarjeta, hace, pad, badgeEstado, etiquetaPedido } = T;
   let menu = { productos: [], categorias: [], sabores: [], mesas: 8 }, cat = 'hamburguesas', query = '';
-  let tipo = 'mesa', mesa = null, mesasInfo = [], cuentas = [];
+  let tipo = 'mesa', mesa = null, mesasInfo = [], cuentas = [], vistos = null;
   const cart = carrito(pintarTicket);
 
   $('#cierre').innerHTML = icon('chart', 'i-sm') + 'Cierre del día';
@@ -239,33 +239,52 @@ details.more[open] summary { margin-bottom: 12px; }
     });
   }
 
-  /* ---------- Cuentas por cobrar ---------- */
+  /* ---------- Pedidos y cuentas ---------- */
+  const SIG = { nuevo: ['preparando', () => 'Preparando'], preparando: ['listo', p => p.tipo === 'delivery' ? 'Salió a entregar' : 'Listo'], listo: ['entregado', () => 'Entregado'] };
+  const telWa = n => { n = String(n || '').replace(/\D/g, ''); return n.startsWith('0') ? '593' + n.slice(1) : n; };
+  function waCliente(p) {
+    const negocio = $('.brand-name')?.textContent || 'Tito Restaurant';
+    const estado = p.estado === 'listo' ? (p.tipo === 'delivery' ? 'ya va en camino' : 'ya está listo para retirar') : p.estado === 'preparando' ? 'se está preparando' : 'fue recibido';
+    const txt = `Hola ${p.cliente_nombre || ''}, te saluda ${negocio}. Tu pedido #${pad(p.numero)} ${estado}.\nSíguelo aquí: ${location.origin}/seguimiento/${p.token}`;
+    return `https://wa.me/${telWa(p.telefono)}?text=${encodeURIComponent(txt)}`;
+  }
   async function refrescar() {
-    const [mesas, pedidos] = await Promise.all([api('/api/mesas'), api('/api/pedidos?vista=por_cobrar')]);
+    const [mesas, pedidos, activos] = await Promise.all([api('/api/mesas'), api('/api/pedidos?vista=por_cobrar'), api('/api/pedidos?vista=activos')]);
     mesasInfo = mesas;
+    const suelto = p => ({ clave: 'p' + p.id, titulo: T.TIPO[p.tipo], sub: [p.cliente_nombre, p.telefono].filter(Boolean).join(' · ') || hace(p.creado), pedidos: [p], total: p.total, pagado: !!p.venta_id, cliente: { nombre: p.cliente_nombre, direccion: p.direccion } });
     cuentas = [
+      ...pedidos.filter(p => p.tipo !== 'mesa').map(suelto),
+      ...activos.filter(p => p.tipo !== 'mesa' && p.venta_id).map(suelto),  // ya pagados pero aún en preparación
       ...mesas.filter(m => m.ocupada).map(m => ({ clave: 'm' + m.numero, titulo: `Mesa ${m.numero}`, sub: `Abierta ${hace(m.desde)}`, pedidos: m.pedidos, total: m.total })),
-      ...pedidos.filter(p => p.tipo !== 'mesa').map(p => ({ clave: 'p' + p.id, titulo: T.TIPO[p.tipo], sub: [p.cliente_nombre, p.telefono].filter(Boolean).join(' · ') || hace(p.creado), pedidos: [p], total: p.total, cliente: { nombre: p.cliente_nombre, direccion: p.direccion } })),
     ];
+    // Aviso con sonido cuando entra un pedido desde la web o el menú QR
+    const externos = [...pedidos, ...activos].filter(p => p.fuente === 'web' || p.fuente === 'qr');
+    if (vistos) {
+      const nuevos = externos.filter(p => !vistos.has(p.id));
+      if (nuevos.length) { T.beep(3, 988); toast(`Nuevo pedido ${T.FUENTE[nuevos[0].fuente] === 'Web' ? 'web' : 'del menú QR'} #${pad(nuevos[0].numero)} · ${etiquetaPedido(nuevos[0])}`); }
+    }
+    vistos = new Set(externos.map(p => p.id));
     $('#n-cuentas').textContent = cuentas.length;
     pintarMesas(); pintarCuentas();
   }
   function pintarCuentas() {
     $('#accounts').innerHTML = cuentas.length ? cuentas.map((c, i) => `<article class="card acc">
       <div class="top"><div><h3>${esc(c.titulo)}</h3><span class="small muted">${esc(c.sub)}</span></div><span class="badge b-ember plain">${c.pedidos.length} pedido${c.pedidos.length > 1 ? 's' : ''}</span></div>
-      <ul>${c.pedidos.map(p => `<li class="comanda"><b>#${pad(p.numero)}</b>${badgeEstado(p.estado)}<span>${T.hora(p.creado)} · ${T.FUENTE[p.fuente] || ''}</span>
-          ${p.estado === 'listo' ? `<button class="btn btn-sm" style="margin-inline-start:auto" data-ent="${p.id}">Entregado</button>` : ''}
-          ${p.estado !== 'entregado' ? `<button class="btn btn-ghost btn-sm icon-btn" ${p.estado === 'listo' ? '' : 'style="margin-inline-start:auto"'} data-can="${p.id}" title="Cancelar pedido" aria-label="Cancelar pedido">${icon('x', 'i-sm')}</button>` : ''}</li>
+      <ul>${c.pedidos.map(p => `<li class="comanda"><b>#${pad(p.numero)}</b>${badgeEstado(p.estado)}<span>${T.hora(p.creado)}</span>${p.fuente === 'web' || p.fuente === 'qr' ? `<span class="badge b-ember plain">${T.FUENTE[p.fuente]}</span>` : `<span>${T.FUENTE[p.fuente] || ''}</span>`}
+          ${SIG[p.estado] ? `<button class="btn btn-sm ${p.estado === 'preparando' ? 'btn-ok' : p.estado === 'nuevo' ? 'btn-primary' : ''}" style="margin-inline-start:auto" data-go="${SIG[p.estado][0]}" data-id="${p.id}">${SIG[p.estado][1](p)}</button>` : ''}
+          ${p.estado !== 'entregado' && !p.venta_id ? `<button class="btn btn-ghost btn-sm icon-btn" ${SIG[p.estado] ? '' : 'style="margin-inline-start:auto"'} data-can="${p.id}" title="Cancelar pedido" aria-label="Cancelar pedido">${icon('x', 'i-sm')}</button>` : ''}</li>
         ${p.items.map(it => `<li><span>${it.cantidad} × ${esc(it.nombre)}${it.sabores || it.nota ? `<small>${esc([it.sabores, it.nota].filter(Boolean).join(' · '))}</small>` : ''}</span><span class="num">${money(it.precio * it.cantidad)}</span></li>`).join('')}`).join('')}
         ${c.pedidos[0].direccion ? `<li class="info small muted">${icon('pin', 'i-sm')} ${esc(c.pedidos[0].direccion)}${c.pedidos[0].ubicacion ? ` · <a href="https://www.google.com/maps?q=${encodeURIComponent(c.pedidos[0].ubicacion)}" target="_blank" rel="noopener">ver mapa</a>` : ''}</li>` : ''}
         ${c.pedidos[0].notas ? `<li class="info small muted">${icon('note', 'i-sm')} ${esc(c.pedidos[0].notas)}</li>` : ''}</ul>
-      <div class="bottom"><b class="num">${money(c.total)}</b><button class="btn btn-primary" data-cob="${i}">${icon('cash', 'i-sm')}Cobrar</button></div>
+      ${c.pedidos[0].telefono && c.pedidos[0].tipo !== 'mesa' ? `<div class="row" style="padding:0 16px 10px;gap:6px"><a class="btn btn-sm" style="background:#25d366;border-color:#25d366;color:#062b14" target="_blank" rel="noopener" href="${waCliente(c.pedidos[0])}">${icon('whatsapp', 'i-sm')}Avisar al cliente</a><a class="btn btn-sm btn-ghost" href="/seguimiento/${c.pedidos[0].token}" target="_blank" rel="noopener">${icon('eye', 'i-sm')}Seguimiento</a></div>` : ''}
+      <div class="bottom"><b class="num">${money(c.total)}</b>${c.pagado ? `<span class="badge b-listo">Pagado</span>` : `<button class="btn btn-primary" data-cob="${i}">${icon('cash', 'i-sm')}Cobrar</button>`}</div>
     </article>`).join('') : `<div class="empty card" style="grid-column:1/-1">${icon('check')}<strong>No hay cuentas pendientes</strong><span>Las mesas abiertas y los pedidos para llevar sin pagar aparecerán aquí.</span></div>`;
   }
   $('#accounts').onclick = async e => {
     const cob = e.target.closest('[data-cob]'), can = e.target.closest('[data-can]'), ent = e.target.closest('[data-ent]');
     if (cob) { const c = cuentas[+cob.dataset.cob]; cobrar({ total: c.total, titulo: c.titulo, pedido_ids: c.pedidos.map(p => p.id), cliente: c.cliente }); }
-    if (ent) { try { await api('/api/pedidos/' + ent.dataset.ent, { method: 'PATCH', body: { estado: 'entregado' } }); refrescar(); } catch (er) { fallo(er); } }
+    const go = e.target.closest('[data-go]');
+    if (go) { go.disabled = true; try { await api('/api/pedidos/' + go.dataset.id, { method: 'PATCH', body: { estado: go.dataset.go } }); await refrescar(); } catch (er) { fallo(er); go.disabled = false; } }
     if (can) {
       const motivo = await confirmar('Cancelar pedido', 'El pedido saldrá de cocina y de la cuenta. Esta acción no se puede deshacer.', { ok: 'Cancelar pedido', peligro: true, pedir: 'Motivo' });
       if (motivo) { try { await api(`/api/pedidos/${can.dataset.can}/cancelar`, { method: 'POST', body: { motivo } }); toast('Pedido cancelado'); refrescar(); } catch (er) { fallo(er); } }

@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 2.2.0 · Diciembre 2026
+
+- **Seguimiento del pedido** en su propia página (`/seguimiento/...`): se actualiza sola cada 5 segundos, muestra la hora de cada paso (recibido, preparando, listo o en camino, entregado), suena cuando cambia y se puede copiar o compartir el enlace.
+- **WhatsApp**: el cliente de delivery puede enviar su ubicación (enlace de Google Maps) y su dirección al local con un toque; también puede escribir al local sobre su pedido. Desde caja, el botón *Avisar al cliente* le manda su estado y el enlace de seguimiento.
+- **Caja → Pedidos y cuentas**: los pedidos de la web y del menú QR se manejan como cualquier otro, con los botones *Preparando → Listo / Salió a entregar → Entregado*, aunque ya estén pagados. Suena un aviso cuando llega un pedido nuevo desde la web o el QR.
+
 ## 2.1.0 · Diciembre 2026
 
 Menú oficial de **Tito Restaurant · Comida al carbón**.
@@ -10,6 +16,7 @@ Menú oficial de **Tito Restaurant · Comida al carbón**.
 - Logo y fotos del restaurante en la web, el menú QR y el sistema.
 - Menú QR rediseñado como la carta impresa: portada con logo, fotos por sección, tabla de promo y botones de vaso/jarra.
 - Las bases de datos existentes se actualizan solas al nuevo menú al iniciar el servidor (lo que ya tenía ventas queda oculto para conservar el historial).
+- La hora del sistema siempre es la de Ecuador (`America/Guayaquil`), aunque el servidor esté en otro país. Antes, en Render los temporizadores de cocina se quedaban en 00:00 y las horas salían con 5 horas de diferencia.
 - Para la nube: variables `TITO_ADMIN_CLAVE` (clave inicial del admin) y `TITO_DATOS` (carpeta de datos en un disco permanente).
 
 ## 2.0.0 · Diciembre 2026

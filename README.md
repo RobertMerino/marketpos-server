@@ -12,6 +12,7 @@ Funciona en una computadora del restaurante (el *servidor*). Los demás equipos 
 |---|---|---|
 | Web del restaurante | `/` | Clientes |
 | Menú QR y pedidos en línea | `/menu` · `/menu?mesa=3` · `/menu?tipo=delivery` | Clientes |
+| Seguimiento del pedido | `/seguimiento/<código>` (se abre solo al pedir) | Clientes |
 | Ingreso del personal | `/login` | Todo el personal |
 | Caja | `/caja` | Administrador, cajero |
 | Mesas (toma de pedidos) | `/mesero` | Administrador, cajero, mesero |

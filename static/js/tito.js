@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TITO BURGER · Utilidades compartidas por todas las pantallas
+   Tito Restaurant · Utilidades compartidas por todas las pantallas
    ========================================================================== */
 const T = (() => {
   const $ = (s, el = document) => el.querySelector(s);
@@ -64,11 +64,7 @@ const T = (() => {
   };
   const icon = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ''}</svg>`;
 
-  const logo = (size = 38) => `<svg class="brand-mark" width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true">
-    <rect width="48" height="48" rx="13" fill="#ff6b1a"/>
-    <path d="M24 7c1.6 5 7.5 7.8 7.5 14.5a7.5 7.5 0 0 1-15 0c0-3 1.5-5.2 3-6.7 0 3 1.6 4.4 3 4.4 0-4.4-1.6-8 1.5-12.2z" fill="#1a0d04"/>
-    <path d="M10 33.5h28M11.5 30a12.5 6 0 0 1 25 0zM11 37h26a3.5 3.5 0 0 1-3.5 3.5h-19A3.5 3.5 0 0 1 11 37z" fill="#1a0d04" stroke="#1a0d04" stroke-width="2" stroke-linejoin="round"/>
-  </svg>`;
+  const logo = (size = 40) => `<img class="brand-mark" src="/static/img/logo.png" width="${size}" height="${size}" alt="">`;
 
   /* ---------- Ilustraciones por categoría (cuando el producto no tiene foto) ---------- */
   const ART = {
@@ -80,6 +76,7 @@ const T = (() => {
     extras: '<svg viewBox="0 0 120 90"><g stroke="#f6c431" stroke-width="7" stroke-linecap="round"><path d="M40 46 34 14M50 46l-2-34M60 46V12M70 46l3-32M80 46l6-28M32 48 22 22"/></g><path d="M26 42h68l-8 42H34z" fill="#ff6b1a"/><path d="M46 60a14 10 0 0 0 28 0" stroke="#1a0d04" stroke-width="4" fill="none"/></svg>',
     bebidas: '<svg viewBox="0 0 120 90"><path d="M64 6l-8 20" stroke="#f6eee5" stroke-width="4" stroke-linecap="round"/><path d="M38 22h44l-2 8H40z" fill="#3fbf7f"/><path d="M41 30h38l-6 54H47z" fill="#f6e98a" opacity=".9"/><path d="M43 46h34l-4 38H47z" fill="#e9d84a"/><circle cx="60" cy="58" r="8" fill="#9ccc3f" stroke="#f6eee5" stroke-width="2"/><path d="M60 50v16M52 58h16" stroke="#f6eee5" stroke-width="1.5"/></svg>',
   };
+  Object.assign(ART, { especialidades: ART.cortes, asados: ART.parrilla, antojitos: ART.extras, limonadas: ART.bebidas });
   const art = cat => `<div class="art">${ART[cat] || ART.hamburguesas}</div>`;
   const foto = p => p.imagen ? `<img src="${esc(p.imagen)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'art',innerHTML:T.ART[${JSON.stringify(p.categoria)}]||T.ART.hamburguesas}))">` : art(p.categoria);
 
@@ -146,45 +143,73 @@ const T = (() => {
     });
   }
 
-  /* ---------- Selector de sabores (alitas) ---------- */
-  function elegirSabores(p, sabores, previos = []) {
-    return new Promise(res => {
-      let sel = [...previos], out = null;
-      const d = modal({
-        titulo: esc(p.nombre),
-        cuerpo: `<div class="row" style="justify-content:space-between"><span class="muted">${p.piezas ? p.piezas + ' piezas · ' : ''}${p.sabores_min === p.sabores_max ? 'Elige ' + p.sabores_max + ' sabor' + (p.sabores_max > 1 ? 'es' : '') : `Elige de ${p.sabores_min} a ${p.sabores_max} sabores`}</span><b id="sb-c" class="num"></b></div>
-          <div class="progress"><i id="sb-p"></i></div>
-          <div class="options" id="sb-o">${sabores.map(s => `<button type="button" class="option" data-s="${esc(s)}">${icon('flame', 'i-sm')}${esc(s)}</button>`).join('')}</div>`,
-        pie: `<button class="btn" data-x>Cancelar</button><button class="btn btn-primary" id="sb-ok">Agregar · ${money(p.precio)}</button>`,
-        alCerrar: () => res(out),
+  /* ---------- Opciones del producto: vaso/jarra y sabores de alitas ---------- */
+  // Devuelve { variante, sabores, nombre, precio } o null si se cancela.
+  const precioLinea = (p, variante, sabores, extra) => {
+    const v = (p.variantes || []).find(x => x.nombre === variante);
+    return Math.round(((v ? v.precio : p.precio) + Math.max(0, (sabores?.length || 0) - (p.sabores_max || 0)) * (p.sabores_max ? extra : 0)) * 100) / 100;
+  };
+  const nombreLinea = (p, variante, promo) => p.nombre + (variante ? ' · ' + variante : '') + (promo && p.piezas_promo ? ` → ${p.piezas_promo} (promo)` : '');
+  async function elegir(p, menu, previo = {}) {
+    const extra = menu.precio_sabor_extra || 0, promo = !!menu.promo_alitas_hoy;
+    let variante = previo.variante || '';
+    if (p.variantes?.length) {
+      variante = await new Promise(res => {
+        let out = null;
+        const d = modal({
+          titulo: esc(p.nombre),
+          cuerpo: `<div class="options" style="grid-template-columns:repeat(${p.variantes.length},minmax(0,1fr))">${p.variantes.map(v => `<button class="option big" data-v="${esc(v.nombre)}"><span style="font-size:17px">${esc(v.nombre)}</span><b class="num" style="color:var(--ember-2)">${money(v.precio)}</b></button>`).join('')}</div>`,
+          alCerrar: () => res(out),
+        });
+        d.querySelector('.options').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { out = b.dataset.v; d.close(); } };
       });
-      const pintar = () => {
-        $$('#sb-o .option', d).forEach(b => b.classList.toggle('on', sel.includes(b.dataset.s)));
-        $('#sb-c', d).textContent = `${sel.length} / ${p.sabores_max}`;
-        $('#sb-p', d).style.width = (sel.length / p.sabores_max * 100) + '%';
-        $('#sb-ok', d).disabled = sel.length < p.sabores_min;
-      };
-      $('#sb-o', d).onclick = e => {
-        const b = e.target.closest('[data-s]'); if (!b) return;
-        const s = b.dataset.s;
-        if (sel.includes(s)) sel = sel.filter(x => x !== s);
-        else if (p.sabores_max === 1) sel = [s];
-        else if (sel.length < p.sabores_max) sel.push(s);
-        else toast(`Máximo ${p.sabores_max} sabores`, 'bad');
+      if (!variante) return null;
+    }
+    let sabores = [];
+    if (p.sabores_max) {
+      sabores = await new Promise(res => {
+        let sel = [...(previo.sabores || [])], out = null;
+        const piezas = promo && p.piezas_promo ? p.piezas_promo : p.piezas;
+        const d = modal({
+          titulo: esc(p.nombre),
+          cuerpo: `${promo && p.piezas_promo ? `<div class="badge b-ember plain" style="justify-self:start">Promo de hoy: ${p.piezas_promo} alitas por el mismo precio</div>` : ''}
+            <div class="row" style="justify-content:space-between"><span class="muted">${piezas} alitas · incluye ${p.sabores_max} sabor${p.sabores_max > 1 ? 'es' : ''}${extra ? ` · adicional ${money(extra)}` : ''}</span><b id="sb-c" class="num"></b></div>
+            <div class="progress"><i id="sb-p"></i></div>
+            <div class="options" id="sb-o">${menu.sabores.map(s => `<button type="button" class="option" data-s="${esc(s)}">${icon('flame', 'i-sm')}${esc(s)}</button>`).join('')}</div>`,
+          pie: `<button class="btn" data-x>Cancelar</button><button class="btn btn-primary" id="sb-ok"></button>`,
+          alCerrar: () => res(out),
+        });
+        const pintar = () => {
+          $$('#sb-o .option', d).forEach(b => b.classList.toggle('on', sel.includes(b.dataset.s)));
+          const ad = Math.max(0, sel.length - p.sabores_max);
+          $('#sb-c', d).textContent = ad ? `${sel.length} sabores · ${ad} adicional${ad > 1 ? 'es' : ''}` : `${sel.length} / ${p.sabores_max}`;
+          $('#sb-p', d).style.width = Math.min(100, sel.length / p.sabores_max * 100) + '%';
+          $('#sb-ok', d).disabled = sel.length < p.sabores_min;
+          $('#sb-ok', d).textContent = 'Agregar · ' + money(precioLinea(p, variante, sel, extra));
+        };
+        $('#sb-o', d).onclick = e => {
+          const b = e.target.closest('[data-s]'); if (!b) return;
+          const s = b.dataset.s;
+          if (sel.includes(s)) sel = sel.filter(x => x !== s);
+          else if (p.sabores_max === 1 && !extra) sel = [s];
+          else if (sel.length < p.sabores_max || extra) sel.push(s);
+          pintar();
+        };
+        $('#sb-ok', d).onclick = () => { out = sel; d.close(); };
         pintar();
-      };
-      $('#sb-ok', d).onclick = () => { out = sel; d.close(); };
-      pintar();
-    });
+      });
+      if (!sabores) return null;
+    }
+    return { variante, sabores, nombre: nombreLinea(p, variante, promo), precio: precioLinea(p, variante, sabores, extra) };
   }
 
   /* ---------- Carrito compartido ---------- */
   function carrito(alCambiar) {
     const c = {
       lineas: [],
-      clave: l => l.producto_id + '|' + (l.sabores || []).join(',') + '|' + (l.nota || ''),
-      agregar(p, sabores = [], cant = 1, nota = '') {
-        const l = { producto_id: p.id, nombre: p.nombre, precio: p.precio, cantidad: cant, sabores, nota, categoria: p.categoria };
+      clave: l => [l.producto_id, l.variante || '', (l.sabores || []).join(','), l.nota || ''].join('|'),
+      agregar(p, sel = {}, cant = 1, nota = '') {
+        const l = { producto_id: p.id, nombre: sel.nombre || p.nombre, precio: sel.precio ?? p.precio, variante: sel.variante || '', cantidad: cant, sabores: sel.sabores || [], nota, categoria: p.categoria };
         const ex = c.lineas.find(x => c.clave(x) === c.clave(l));
         ex ? ex.cantidad += cant : c.lineas.push(l);
         alCambiar();
@@ -195,7 +220,7 @@ const T = (() => {
       total: () => c.lineas.reduce((a, l) => a + l.precio * l.cantidad, 0),
       unidades: () => c.lineas.reduce((a, l) => a + l.cantidad, 0),
       cuantos: id => c.lineas.filter(l => l.producto_id === id).reduce((a, l) => a + l.cantidad, 0),
-      paraEnviar: () => c.lineas.map(l => ({ producto_id: l.producto_id, cantidad: l.cantidad, sabores: l.sabores, nota: l.nota })),
+      paraEnviar: () => c.lineas.map(l => ({ producto_id: l.producto_id, cantidad: l.cantidad, variante: l.variante || '', sabores: l.sabores, nota: l.nota })),
       html: (editable = true) => c.lineas.map((l, i) => `<div class="cart-line">
           <div class="n">${esc(l.nombre)}</div><div class="p">${money(l.precio * l.cantidad)}</div>
           ${l.sabores?.length || l.nota ? `<div class="x">${esc([l.sabores?.join(', '), l.nota].filter(Boolean).join(' · '))}</div>` : ''}
@@ -221,10 +246,11 @@ const T = (() => {
   }
 
   /* ---------- Tarjeta de producto ---------- */
-  const tarjeta = (p, n = 0) => `<button class="product ${p.disponible === false ? 'off' : ''}" data-p="${p.id}" ${p.disponible === false ? 'disabled' : ''}>
-      ${n ? `<span class="qty">${n}</span>` : ''}${p.disponible === false ? '<span class="tag badge b-bad plain">Agotado</span>' : ''}
+  const precioTexto = p => p.variantes?.length ? p.variantes.map(v => `${v.nombre} ${money(v.precio)}`).join(' · ') : money(p.precio);
+  const tarjeta = (p, n = 0, promo = false) => `<button class="product ${p.disponible === false ? 'off' : ''}" data-p="${p.id}" ${p.disponible === false ? 'disabled' : ''}>
+      ${n ? `<span class="qty">${n}</span>` : ''}${p.disponible === false ? '<span class="tag badge b-bad plain">Agotado</span>' : promo && p.piezas_promo ? `<span class="tag badge b-ember plain" style="background:var(--ember);color:var(--ember-ink)">Hoy ${p.piezas_promo}</span>` : ''}
       <div class="ph">${foto(p)}</div>
-      <div class="meta"><span class="name">${esc(p.nombre)}</span>${p.sabores_max ? `<span class="small muted">${p.piezas} piezas · sabores</span>` : ''}<span class="price">${money(p.precio)}</span></div>
+      <div class="meta"><span class="name">${esc(p.nombre)}</span>${p.sabores_max ? `<span class="small muted">${p.sabores_max} sabor${p.sabores_max > 1 ? 'es' : ''}</span>` : ''}<span class="price">${precioTexto(p)}</span></div>
     </button>`;
 
   /* ---------- Sonido ---------- */
@@ -264,7 +290,7 @@ const T = (() => {
     const nav = NAV.filter(n => n.roles.includes(yo.rol));
     const ini = yo.nombre.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
     host.outerHTML = `<header class="topbar">
-      <a class="brand" href="${yo.inicio}">${logo()}<div><div class="brand-name">${esc(yo.negocio || 'TITO BURGER').replace(/(\S+)$/, '<b>$1</b>')}</div><div class="brand-sub">Sistema MarketPOS</div></div></a>
+      <a class="brand" href="${yo.inicio}">${logo()}<div><div class="brand-name">${esc(yo.negocio || 'Tito Restaurant').replace(/(\S+)$/, '<b>$1</b>')}</div><div class="brand-sub">Sistema MarketPOS</div></div></a>
       ${nav.length > 1 ? `<nav class="topnav">${nav.map(n => `<a href="${n.href}" class="${location.pathname === n.href ? 'on' : ''}">${icon(n.ico, 'i-sm')}${n.txt}</a>`).join('')}</nav>` : '<span class="grow"></span>'}
       <span class="live" id="live">En línea</span>
       <div class="userbox"><button class="userbtn" id="ub" aria-haspopup="true"><span class="avatar">${esc(ini)}</span><span>${esc(yo.nombre)}<small>${esc(yo.rol_nombre)}</small></span></button>
@@ -298,7 +324,7 @@ const T = (() => {
 
   return {
     $, $$, esc, money, pad, hora, fecha, fechaLarga, hoyISO, isoDe, segundosDesde, minutosDesde, reloj, hace,
-    icon, logo, ART, art, foto, api, toast, fallo, modal, confirmar, elegirSabores, carrito, tarjeta, beep, cada,
+    icon, logo, ART, art, foto, api, toast, fallo, modal, confirmar, elegir, precioLinea, precioTexto, carrito, tarjeta, beep, cada,
     shell, cambiarClave, ESTADO, TIPO, FUENTE, badgeEstado, etiquetaPedido,
   };
 })();

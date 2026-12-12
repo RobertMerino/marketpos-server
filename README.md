@@ -1,4 +1,4 @@
-# TITO BURGER · Sistema MarketPOS
+# Tito Restaurant · Sistema MarketPOS
 
 Sistema de punto de venta para restaurante: **caja, meseros, cocina, menú QR, pedidos en línea, inventario y reportes**, conectados en tiempo real a través de la red del local.
 
@@ -70,6 +70,18 @@ Luego, en **Administración**:
 4. **Códigos QR:** imprime un código por mesa.
 
 ---
+
+## Publicarlo en internet (Render u otro)
+
+Configura estas variables de entorno en el servicio:
+
+| Variable | Para qué sirve |
+|---|---|
+| `TITO_ADMIN_CLAVE` | Contraseña del usuario `admin` cuando se crea la base de datos (mínimo 8 caracteres). Así no tienes que buscarla en los logs. |
+| `TITO_DATOS` | Carpeta donde se guarda la base de datos. Apúntala a un **disco permanente** (por ejemplo `/var/data`); si no, el plan gratuito borra las ventas en cada reinicio. |
+| `PYTHONUNBUFFERED` | Ponla en `1` para que los mensajes del servidor salgan al instante en los logs. |
+
+Comando de inicio: `python server.py` (el servidor usa el puerto que indique la variable `PORT`).
 
 ## Seguridad
 

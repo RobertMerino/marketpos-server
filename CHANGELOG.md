@@ -1,5 +1,17 @@
 # Historial de cambios
 
+## 2.1.0 · Diciembre 2026
+
+Menú oficial de **Tito Restaurant · Comida al carbón**.
+
+- Carta real con sus precios: hamburguesas al carbón, especialidades, asados, antojitos, alitas, limonadas, bebidas y porciones extra. Cada sección muestra lo que incluye.
+- Tamaños por producto: las limonadas se venden en **vaso o jarra**, cada uno con su precio.
+- Alitas: sabores incluidos según la porción, **sabor adicional** con recargo y **promoción de martes y jueves** (50 % más de alitas). Cocina ve la cantidad real a preparar.
+- Logo y fotos del restaurante en la web, el menú QR y el sistema.
+- Menú QR rediseñado como la carta impresa: portada con logo, fotos por sección, tabla de promo y botones de vaso/jarra.
+- Las bases de datos existentes se actualizan solas al nuevo menú al iniciar el servidor (lo que ya tenía ventas queda oculto para conservar el historial).
+- Para la nube: variables `TITO_ADMIN_CLAVE` (clave inicial del admin) y `TITO_DATOS` (carpeta de datos en un disco permanente).
+
 ## 2.0.0 · Diciembre 2026
 
 Reestructuración completa del sistema bajo un solo nombre: **TITO BURGER · Sistema MarketPOS**.

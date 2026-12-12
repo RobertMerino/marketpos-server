@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#12100e">
-<link rel="icon" href="/static/img/icono.svg" type="image/svg+xml">
+<link rel="icon" href="/static/img/icono.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/static/css/tito.css">
-<title>Caja · TITO BURGER</title>
+<title>Caja · Tito Restaurant</title>
 <style>
 .pos { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 18px; align-items: start; }
 .catalog-tools { display: grid; gap: 12px; margin-bottom: 14px; }
@@ -100,7 +100,7 @@ details.more[open] summary { margin-bottom: 12px; }
 <script src="/static/js/tito.js"></script>
 <script>
 {
-  const { $, $$, esc, money, icon, api, toast, fallo, modal, confirmar, elegirSabores, carrito, tarjeta, hace, pad, badgeEstado, etiquetaPedido } = T;
+  const { $, $$, esc, money, icon, api, toast, fallo, modal, confirmar, carrito, tarjeta, hace, pad, badgeEstado, etiquetaPedido } = T;
   let menu = { productos: [], categorias: [], sabores: [], mesas: 8 }, cat = 'hamburguesas', query = '';
   let tipo = 'mesa', mesa = null, mesasInfo = [], cuentas = [];
   const cart = carrito(pintarTicket);
@@ -115,7 +115,7 @@ details.more[open] summary { margin-bottom: 12px; }
   function pintarGrid() {
     const qq = query.toLowerCase().trim();
     const list = menu.productos.filter(p => qq ? (p.nombre + ' ' + p.descripcion).toLowerCase().includes(qq) : p.categoria === cat);
-    $('#grid').innerHTML = list.length ? list.map(p => tarjeta(p, cart.cuantos(p.id))).join('')
+    $('#grid').innerHTML = list.length ? list.map(p => tarjeta(p, cart.cuantos(p.id), menu.promo_alitas_hoy)).join('')
       : `<div class="empty" style="grid-column:1/-1">${icon('search')}<strong>Sin resultados</strong><span>Prueba con otro nombre.</span></div>`;
   }
   $('#cats').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; cat = b.dataset.c; query = ''; $('#q').value = ''; pintarCats(); pintarGrid(); };
@@ -124,8 +124,7 @@ details.more[open] summary { margin-bottom: 12px; }
   $('#grid').onclick = async e => {
     const b = e.target.closest('[data-p]'); if (!b) return;
     const p = menu.productos.find(x => x.id === +b.dataset.p);
-    if (p.sabores_max) { const s = await elegirSabores(p, menu.sabores); if (s) cart.agregar(p, s); }
-    else cart.agregar(p);
+    const sel = await T.elegir(p, menu); if (sel) cart.agregar(p, sel);
   };
 
   /* ---------- Ticket ---------- */

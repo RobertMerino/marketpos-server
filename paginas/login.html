@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#12100e">
-<link rel="icon" href="/static/img/icono.svg" type="image/svg+xml">
+<link rel="icon" href="/static/img/icono.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/static/css/tito.css">
-<title>Ingreso del personal · TITO BURGER</title>
+<title>Ingreso del personal · Tito Restaurant</title>
 <style>
 body { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
 .side { position: relative; background: #000 url(/static/img/sitio/hero.jpg) center / cover; display: flex; flex-direction: column; justify-content: space-between; padding: 36px; }
@@ -74,7 +74,7 @@ form h2 { font-size: 32px; }
 <script>
 {
   const { $, api, icon, logo } = T;
-  $('#brand').innerHTML = logo(40) + '<div><div class="brand-name">TITO <b>BURGER</b></div><div class="brand-sub">Sistema MarketPOS</div></div>';
+  $('#brand').innerHTML = logo(52) + '<div><div class="brand-name">Tito <b>Restaurant</b></div><div class="brand-sub">Comida al carbón · MarketPOS</div></div>';
   $('#ver').innerHTML = icon('eye');
   $('#ver').onclick = () => { const c = $('#clave'); c.type = c.type === 'password' ? 'text' : 'password'; };
   const volver = (() => { const v = new URLSearchParams(location.search).get('volver') || ''; return /^\/[a-z]/.test(v) ? v : ''; })();

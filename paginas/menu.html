@@ -4,33 +4,58 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#12100e">
-<link rel="icon" href="/static/img/icono.svg" type="image/svg+xml">
+<link rel="icon" href="/static/img/icono.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/static/css/tito.css">
-<title>Menú · TITO BURGER</title>
-<meta name="description" content="Menú de TITO BURGER: hamburguesas, cortes, alitas y parrilla al carbón. Pide desde tu mesa o para llevar.">
+<title>Menú · Tito Restaurant</title>
+<meta name="description" content="Menú de Tito Restaurant: hamburguesas al carbón, especialidades, asados, alitas y limonadas. Pide desde tu mesa o para llevar.">
 <style>
 body { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
-.hero { position: relative; padding: calc(20px + env(safe-area-inset-top)) 18px 26px; background: #000 url(/static/img/sitio/hero.jpg) center 40% / cover; }
+.hero { position: relative; padding: calc(18px + env(safe-area-inset-top)) 18px 30px; background: #000 url(/static/img/sitio/hero.jpg) center 40% / cover; text-align: center; }
 .hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18,16,14,.35), rgba(18,16,14,.75) 60%, var(--bg)); }
 .hero > * { position: relative; max-width: 760px; margin-inline: auto; }
 .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.hero h1 { font-size: clamp(44px, 12vw, 72px); margin-top: 48px; text-transform: uppercase; letter-spacing: .02em; }
+.hero h1 { font-size: clamp(40px, 11vw, 64px); text-transform: uppercase; letter-spacing: .03em; }
+.hero .seal { width: 132px; height: 132px; margin: 22px auto 10px; filter: drop-shadow(0 10px 30px rgba(0,0,0,.7)); }
 .hero h1 b { color: var(--ember); font-weight: 800; }
-.hero .info { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--ink-2); font-size: 13.5px; margin-top: 8px; }
+.hero .info { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; color: var(--ink-2); font-size: 13.5px; margin-top: 8px; }
 .hero .info span { display: inline-flex; align-items: center; gap: 6px; }
 .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
 .mode { margin-top: 16px; }
 .mesa-flag { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--ember-soft); border: 1px solid rgba(255,107,26,.4); font-weight: 600; }
 .mesa-flag b { font-family: var(--display); font-size: 28px; color: var(--ember-2); }
-.bar { position: sticky; top: 0; z-index: 10; background: rgba(18,16,14,.96); backdrop-filter: blur(8px); padding: 12px 0; margin-top: 14px; border-bottom: 1px solid var(--line); }
-.sec h2 { font-size: 30px; margin: 26px 0 12px; scroll-margin-top: 80px; }
+.catbar { position: sticky; top: 0; z-index: 10; background: rgba(18,16,14,.96); backdrop-filter: blur(8px); padding: 12px 0; margin-top: 14px; border-bottom: 1px solid var(--line); }
+.sec { scroll-margin-top: 70px; padding-top: 22px; }
+.banner { position: relative; height: 150px; border-radius: 18px; overflow: hidden; display: flex; align-items: flex-end; padding: 16px 18px; background: var(--panel) center / cover; }
+.banner::before { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(12,10,8,.92) 8%, rgba(12,10,8,.15) 70%); }
+.banner > * { position: relative; }
+.sec h2 { font-size: 34px; text-transform: uppercase; letter-spacing: .02em; }
+.sec h2 small { display: block; font-family: var(--font); font-size: 13px; text-transform: none; letter-spacing: 0; color: var(--ember-2); font-weight: 600; margin-top: 4px; }
+.sec > h2 { border-bottom: 2px solid var(--ember); padding-bottom: 8px; }
+.inc { margin: 10px 0 2px; font-size: 12.5px; font-weight: 600; color: var(--mute); text-transform: uppercase; letter-spacing: .04em; }
+.promo { margin-top: 12px; border-radius: 14px; padding: 14px 16px; background: var(--ember-soft); border: 1px solid rgba(255,107,26,.45); display: grid; gap: 4px; }
+.promo b { font-family: var(--display); font-size: 24px; color: var(--ember-2); line-height: 1; text-transform: uppercase; }
+.promo.hoy { background: var(--ember); color: var(--ember-ink); border-color: var(--ember); }
+.promo.hoy b { color: var(--ember-ink); }
+.flav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.flav span { padding: 5px 11px; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); font-size: 13px; font-weight: 600; }
+.vrow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.vrow h3 { font-family: var(--font); font-size: 16px; font-weight: 700; }
+.vbtn { min-width: 92px; min-height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); display: grid; place-items: center; line-height: 1.15; font-weight: 700; padding: 4px 10px; position: relative; }
+.vbtn small { font-size: 11px; color: var(--mute); font-weight: 600; }
+.vbtn:hover { border-color: var(--ember); }
+.vbtn em { position: absolute; top: -7px; right: -7px; font-style: normal; }
+.brasas { height: 64px; margin-top: 30px; background: url(/static/img/sitio/brasas.jpg) center / cover; }
 .dish { display: grid; grid-template-columns: minmax(0, 1fr) 112px; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); text-align: start; width: 100%; background: none; border-left: 0; border-right: 0; border-top: 0; color: var(--ink); }
 .dish h3 { font-family: var(--font); font-size: 16px; font-weight: 700; }
 .dish p { font-size: 13.5px; color: var(--mute); margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .dish .pr { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .dish .ph { position: relative; width: 112px; height: 112px; border-radius: 14px; overflow: hidden; }
+.dish.nophoto { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.dish .addb { width: 40px; height: 40px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); display: grid; place-items: center; position: relative; }
+.dish .addb em { position: absolute; top: -8px; right: -8px; font-style: normal; }
+.dish.solo .addb { display: none; }
 .dish .ph img { width: 100%; height: 100%; object-fit: cover; }
 .dish .plus { position: absolute; right: 6px; bottom: 6px; width: 36px; height: 36px; border-radius: 10px; background: var(--ink); color: var(--bg); display: grid; place-items: center; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
 .dish .in { position: absolute; left: 6px; top: 6px; }
@@ -44,29 +69,31 @@ body { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
 .steps .on { color: var(--ink); } .steps .on i { background: var(--ember); }
 .track-num { font-family: var(--display); font-size: 64px; line-height: 1; color: var(--ember-2); text-align: center; }
 .notice { padding: 12px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); color: var(--ink-2); font-size: 14px; display: flex; gap: 10px; align-items: start; }
-footer { text-align: center; color: var(--mute); font-size: 13px; padding: 40px 16px 10px; }
+footer { text-align: center; color: var(--mute); font-size: 13px; padding: 24px 16px 10px; }
 footer a { color: var(--ink-2); }
 </style>
 </head>
 <body>
 <header class="hero">
-  <div class="hero-top"><a class="brand" href="/" id="brand"></a><a class="btn btn-sm" id="seg" hidden></a></div>
-  <h1 id="h-nombre">TITO <b>BURGER</b></h1>
+  <div class="hero-top"><a class="btn btn-sm btn-ghost" href="/">Inicio</a><a class="btn btn-sm" id="seg" hidden></a></div>
+  <img class="seal" src="/static/img/logo.png" alt="Tito Restaurant">
+  <h1 id="h-nombre" class="sr">Tito Restaurant</h1>
   <div class="info" id="h-info"></div>
 </header>
 
 <main class="wrap">
   <div class="mode" id="mode"></div>
-  <div class="bar"><div class="chips" id="cats"></div></div>
+  <div class="catbar"><div class="chips" id="cats"></div></div>
   <div id="secciones"><div class="loading"><div class="spinner"></div></div></div>
   <footer><span id="f-txt"></span><br><a href="/">Visita nuestra web</a></footer>
 </main>
+<div class="brasas" aria-hidden="true"></div>
 <button class="cartbar" id="cartbar" hidden><span id="cb-txt"></span><span class="btn">Ver mi pedido</span></button>
 
 <script src="/static/js/tito.js"></script>
 <script>
 {
-  const { $, $$, esc, money, icon, api, toast, fallo, modal, elegirSabores, carrito, foto, pad } = T;
+  const { $, $$, esc, money, icon, api, toast, fallo, modal, carrito, foto, pad } = T;
   const params = new URLSearchParams(location.search);
   const mesa = parseInt(params.get('mesa')) || null;
   let tipo = mesa ? 'mesa' : (params.get('tipo') === 'delivery' ? 'delivery' : 'llevar');
@@ -75,7 +102,8 @@ footer a { color: var(--ink-2); }
   const cart = carrito(() => { store.set('tito_carrito', cart.lineas); pintarBarra(); pintarMenu(); });
   cart.lineas = store.get('tito_carrito') || [];
 
-  $('#brand').innerHTML = T.logo(36);
+  const FOTO = { hamburguesas: 'hamburguesa-carbon', especialidades: 'cortes', asados: 'pollo-parrilla', antojitos: 'costillas-bbq', alitas: 'alitas', limonadas: 'limonadas' };
+  const DIAS = ['', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 
   function pintarModo() {
     if (!menu.pedidos_activos) {
@@ -90,16 +118,38 @@ footer a { color: var(--ink-2); }
 
   function pintarMenu() {
     if (!menu) return;
-    const solo = !menu.pedidos_activos;
+    const solo = !menu.pedidos_activos, promo = menu.promo_alitas_hoy;
+    const badge = n => n ? `<em class="count">${n}</em>` : '';
+    const agotado = p => p.disponible ? '' : ' <span class="badge b-bad plain">Agotado</span>';
     $('#secciones').innerHTML = menu.categorias.map(c => {
       const ps = menu.productos.filter(p => p.categoria === c.id);
       if (!ps.length) return '';
-      return `<section class="sec" id="s-${c.id}"><h2>${esc(c.nombre)}</h2>${ps.map(p => {
+      const portada = FOTO[c.id] ? `/static/img/productos/${FOTO[c.id]}.jpg` : '';
+      const head = portada ? `<div class="banner" style="background-image:url(${portada})"><h2>${esc(c.nombre)}${c.nota ? `<small>${esc(c.nota)}</small>` : ''}</h2></div>`
+        : `<h2>${esc(c.nombre)}${c.nota ? `<small>${esc(c.nota)}</small>` : ''}</h2>`;
+      let extra = '';
+      if (c.id === 'alitas') {
+        extra = `<div class="promo ${promo ? 'hoy' : ''}"><b>${promo ? `¡Hoy ${DIAS[new Date().getDay() || 7]}: 50% más de alitas!` : 'Promoción 50% más de alitas'}</b><span class="small">Martes y jueves recibes 50% más de alitas por el mismo precio. No aplica a 6 alitas.</span></div>
+          <p class="inc">Elige tu sabor</p><div class="flav">${menu.sabores.map(f => `<span>${esc(f)}</span>`).join('')}</div>
+          ${menu.precio_sabor_extra ? `<p class="small muted" style="margin-top:8px">Sabor adicional: ${money(menu.precio_sabor_extra)}</p>` : ''}`;
+      }
+      const filas = ps.map(p => {
         const n = cart.cuantos(p.id);
-        return `<button class="dish ${p.disponible ? '' : 'off'} ${solo ? 'solo' : ''}" data-p="${p.id}">
-          <span><h3>${esc(p.nombre)}</h3>${p.descripcion ? `<p>${esc(p.descripcion)}</p>` : ''}<span class="pr">${money(p.precio)}${p.disponible ? '' : '<span class="badge b-bad plain">Agotado</span>'}</span></span>
-          <span class="ph">${foto(p)}${n ? `<span class="in count">${n}</span>` : ''}<span class="plus">${icon('plus')}</span></span></button>`;
-      }).join('')}</section>`;
+        if (p.variantes?.length) {
+          return `<div class="vrow"><h3>${esc(p.nombre)}${agotado(p)}</h3>${p.variantes.map(v => {
+            const k = cart.lineas.filter(l => l.producto_id === p.id && l.variante === v.nombre).reduce((a, l) => a + l.cantidad, 0);
+            return `<button class="vbtn" data-p="${p.id}" data-v="${esc(v.nombre)}" ${p.disponible && !solo ? '' : 'disabled'}><small>${esc(v.nombre)}</small>${money(v.precio)}${badge(k)}</button>`;
+          }).join('')}</div>`;
+        }
+        const propia = p.imagen && p.imagen !== portada;
+        const detalle = p.sabores_max ? `${p.sabores_max} sabor${p.sabores_max > 1 ? 'es' : ''}${p.piezas_promo ? ` · martes y jueves <b style="color:var(--ember-2)">${p.piezas_promo} alitas</b>` : ''}` : esc(p.descripcion);
+        return propia
+          ? `<button class="dish ${p.disponible ? '' : 'off'} ${solo ? 'solo' : ''}" data-p="${p.id}"><span><h3>${esc(p.nombre)}</h3>${detalle ? `<p>${detalle}</p>` : ''}<span class="pr">${money(p.precio)}${agotado(p)}</span></span>
+              <span class="ph">${foto(p)}${n ? `<span class="in count">${n}</span>` : ''}<span class="plus">${icon('plus')}</span></span></button>`
+          : `<button class="dish nophoto ${p.disponible ? '' : 'off'} ${solo ? 'solo' : ''}" data-p="${p.id}"><span><h3>${esc(p.nombre)}</h3>${detalle ? `<p>${detalle}</p>` : ''}<span class="pr">${money(p.precio)}${agotado(p)}</span></span>
+              <span class="addb">${icon('plus', 'i-sm')}${badge(n)}</span></button>`;
+      }).join('');
+      return `<section class="sec" id="s-${c.id}">${head}${extra}${filas}</section>`;
     }).join('');
   }
   function pintarBarra() {
@@ -120,8 +170,9 @@ footer a { color: var(--ink-2); }
     if (!menu.pedidos_activos) return;
     const b = e.target.closest('[data-p]'); if (!b) return;
     const p = menu.productos.find(x => x.id === +b.dataset.p);
-    if (p.sabores_max) { const s = await elegirSabores(p, menu.sabores); if (s) { cart.agregar(p, s); toast('Agregado: ' + p.nombre, 'ok', 1400); } }
-    else { cart.agregar(p); toast('Agregado: ' + p.nombre, 'ok', 1400); }
+    const sel = b.dataset.v ? { variante: b.dataset.v, nombre: `${p.nombre} · ${b.dataset.v}`, precio: T.precioLinea(p, b.dataset.v, [], 0) } : await T.elegir(p, menu);
+    if (!sel) return;
+    cart.agregar(p, sel); toast('Agregado: ' + (sel.nombre || p.nombre), 'ok', 1400);
   };
 
   /* ---------- Revisión y envío ---------- */
@@ -189,12 +240,12 @@ footer a { color: var(--ink-2); }
       menu = await api('/api/menu');
       const n = menu.negocio;
       document.title = 'Menú · ' + n.nombre;
-      $('#h-nombre').innerHTML = esc(n.nombre).replace(/(\S+)$/, '<b>$1</b>');
+      $('#h-nombre').textContent = n.nombre;
       $('#h-info').innerHTML = [n.eslogan && `<span>${icon('flame', 'i-sm')}${esc(n.eslogan)}</span>`, n.horario && `<span>${icon('clock', 'i-sm')}${esc(n.horario)}</span>`].filter(Boolean).join('');
       $('#f-txt').textContent = [n.nombre, n.direccion, n.telefono].filter(Boolean).join(' · ');
       $('#cats').innerHTML = menu.categorias.filter(c => menu.productos.some(p => p.categoria === c.id)).map((c, i) => `<button class="chip ${i ? '' : 'on'}" data-c="${c.id}">${esc(c.nombre)}</button>`).join('');
       // Quitar del carrito guardado lo que ya no exista o cambió de precio
-      cart.lineas = cart.lineas.filter(l => { const p = menu.productos.find(x => x.id === l.producto_id && x.disponible); if (p) l.precio = p.precio; return !!p; });
+      cart.lineas = cart.lineas.filter(l => { const p = menu.productos.find(x => x.id === l.producto_id && x.disponible); if (p) l.precio = T.precioLinea(p, l.variante, l.sabores, menu.precio_sabor_extra); return !!p; });
       pintarModo(); pintarMenu(); pintarBarra();
       const pendiente = (store.get('tito_seguimiento') || []).filter(x => Date.now() - x.t < 6 * 3600e3).pop();
       if (pendiente) { $('#seg').hidden = false; $('#seg').innerHTML = icon('clock', 'i-sm') + 'Mi pedido'; $('#seg').onclick = e => { e.preventDefault(); seguir(pendiente.token); }; }

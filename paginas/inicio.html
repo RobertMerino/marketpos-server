@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#12100e">
-<link rel="icon" href="/static/img/icono.svg" type="image/svg+xml">
+<link rel="icon" href="/static/img/icono.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/static/css/tito.css">
-<title>TITO BURGER · Hamburguesas y parrilla al carbón</title>
-<meta name="description" content="TITO BURGER: hamburguesas, cortes, alitas y parrilla cocinados al carbón. Mira el menú y pide en línea para retirar o a domicilio.">
+<title>Tito Restaurant · Comida al carbón</title>
+<meta name="description" content="Tito Restaurant: hamburguesas al carbón, especialidades, asados, alitas y limonadas naturales. Mira el menú y pide en línea para retirar o a domicilio.">
 <style>
 .nav { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; align-items: center; gap: 18px; padding: 14px clamp(16px, 4vw, 48px); transition: background .2s, border-color .2s; border-bottom: 1px solid transparent; }
 .nav.solid { background: rgba(18,16,14,.94); backdrop-filter: blur(10px); border-color: var(--line); }
@@ -43,6 +43,13 @@ section.blk { max-width: 1240px; margin: 0 auto; padding: clamp(56px, 8vw, 100px
 .fcard .pr { margin-top: auto; padding-top: 8px; font-weight: 700; font-size: 18px; color: var(--ember-2); }
 .cats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 .cats a { text-decoration: none; }
+.promo-box { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(20px, 4vw, 48px); align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 24px; overflow: hidden; }
+.promo-box .pimg { align-self: stretch; min-height: 360px; background: url(/static/img/productos/alitas.jpg) center / cover; }
+.promo-box .ptx { padding: 28px 28px 28px 0; }
+.promo-box h2 { font-size: clamp(40px, 5.4vw, 64px); text-transform: uppercase; line-height: .92; margin: 10px 0 8px; }
+.promo-box h2 b { color: var(--ember); }
+.brasas { height: 70px; background: url(/static/img/sitio/brasas.jpg) center / cover; margin-top: 60px; }
+@media (max-width: 900px) { .promo-box { grid-template-columns: minmax(0, 1fr); } .promo-box .pimg { min-height: 220px; } .promo-box .ptx { padding: 0 20px 24px; } }
 .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: center; }
 .about .img { border-radius: 22px; overflow: hidden; aspect-ratio: 4 / 5; background: url(/static/img/productos/pollo-parrilla.jpg) center / cover; }
 .about ul { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 12px; }
@@ -83,7 +90,7 @@ footer a { color: var(--mute); }
 <body>
 <nav class="nav" id="nav">
   <a class="brand" href="/" id="brand"></a>
-  <ul><li><a href="#menu">Menú</a></li><li><a href="#nosotros">Nosotros</a></li><li><a href="#galeria">Galería</a></li><li><a href="#contacto">Contacto</a></li></ul>
+  <ul><li><a href="#menu">Menú</a></li><li><a href="#promo">Promo alitas</a></li><li><a href="#nosotros">Nosotros</a></li><li><a href="#galeria">Galería</a></li><li><a href="#contacto">Contacto</a></li></ul>
   <a class="btn btn-primary" href="/menu">Pedir en línea</a>
 </nav>
 
@@ -91,16 +98,29 @@ footer a { color: var(--mute); }
   <div>
     <span class="kick" id="kick"></span>
     <h1>Sabor que <b>arde.</b></h1>
-    <p>Carne jugosa, pan artesanal y el auténtico sabor de la parrilla. No hacemos hamburguesas normales: las hacemos sobre carbón.</p>
+    <p>Hamburguesas, cortes, asados y alitas con el auténtico sabor de la parrilla. Todo pasa por el carbón antes de llegar a tu mesa.</p>
     <div class="row"><a class="btn btn-primary btn-lg" href="/menu" id="b-pedir"></a><a class="btn btn-lg" href="#menu">Ver el menú</a></div>
     <div class="facts"><div><b>100%</b><span>cocción al carbón</span></div><div><b id="f-prod">40+</b><span>platos en el menú</span></div><div><b id="f-hor">17:00</b><span id="f-hor-t">abrimos de martes a domingo</span></div></div>
   </div>
 </header>
 
 <section class="blk" id="menu">
-  <div class="head"><h2>Las que <b>más piden</b></h2><p>Hamburguesas con Papas Tito incluidas. Además: cortes, alitas, parrilladas, combos y limonadas.</p></div>
+  <div class="head"><h2>Hamburguesas <b>al carbón</b></h2><p>Todas incluyen papas fritas. Además: especialidades a la parrilla, asados, antojitos, alitas y limonadas naturales.</p></div>
   <div class="feat" id="feat"></div>
   <div class="cats" id="cats"></div>
+</section>
+
+<section class="blk" id="promo">
+  <div class="promo-box">
+    <div class="pimg" role="img" aria-label="Alitas con apio, zanahoria y salsa"></div>
+    <div class="ptx">
+      <span class="kick">Martes y jueves <span class="badge b-ember plain" id="hoy" hidden>¡Hoy aplica!</span></span>
+      <h2>50% más <b>de alitas</b></h2>
+      <p class="muted">Por el mismo precio. Todas incluyen papas fritas, zanahoria y apio.</p>
+      <table class="table" style="margin-top:14px"><thead><tr><th>Alitas</th><th>Día de promo</th><th class="r">Sabores</th><th class="r">Precio</th></tr></thead><tbody id="alitas-t"></tbody></table>
+      <div class="cats" id="sabores" style="margin-top:14px"></div>
+    </div>
+  </div>
 </section>
 
 <section class="blk" id="nosotros">
@@ -109,7 +129,7 @@ footer a { color: var(--mute); }
     <div>
       <span class="kick">Nuestra historia</span>
       <div class="head" style="margin:10px 0 0"><h2>No es solo <b>una burger.</b></h2></div>
-      <p>En TITO BURGER creemos que una buena hamburguesa comienza con fuego real. Seleccionamos carne fresca, ingredientes de calidad y cocinamos cada pieza directamente sobre carbón para conseguir un sabor ahumado único.</p>
+      <p>En Tito Restaurant creemos que una buena hamburguesa comienza con fuego real. Seleccionamos carne fresca, ingredientes de calidad y cocinamos cada pieza directamente sobre carbón para conseguir un sabor ahumado único.</p>
       <ul id="valores"></ul>
     </div>
   </div>
@@ -120,9 +140,9 @@ footer a { color: var(--mute); }
   <div class="gal">
     <div style="background-image:url(/static/img/sitio/hero.jpg)" role="img" aria-label="Hamburguesa de la casa"></div>
     <div style="background-image:url(/static/img/productos/hawai.jpg)" role="img" aria-label="Hamburguesa Hawai con piña asada"></div>
-    <div style="background-image:url(/static/img/productos/big-boss.jpg)" role="img" aria-label="Hamburguesa con tocino"></div>
-    <div style="background-image:url(/static/img/productos/parrillera.jpg)" role="img" aria-label="Hamburguesa Parrillera con papas"></div>
-    <div style="background-image:url(/static/img/productos/pollo-parrilla.jpg)" role="img" aria-label="Pollo a la parrilla"></div>
+    <div style="background-image:url(/static/img/productos/costillas-bbq.jpg)" role="img" aria-label="Costillas BBQ con papas"></div>
+    <div style="background-image:url(/static/img/productos/cortes.jpg)" role="img" aria-label="Cortes a la parrilla"></div>
+    <div style="background-image:url(/static/img/productos/limonadas.jpg)" role="img" aria-label="Limonadas naturales"></div>
   </div>
 </section>
 
@@ -133,14 +153,15 @@ footer a { color: var(--mute); }
   <div class="contact" id="contact"></div>
 </section>
 
-<footer><span id="copy"></span><span><a href="/login">Acceso del personal</a></span></footer>
+<div class="brasas" aria-hidden="true"></div>
+<footer style="margin-top:0"><span id="copy"></span><span><a href="/login">Acceso del personal</a></span></footer>
 
 <script src="/static/js/tito.js"></script>
 <script>
 {
   const { $, esc, money, icon, api, foto } = T;
-  $('#brand').innerHTML = T.logo(40) + '<div class="brand-name">TITO <b>BURGER</b></div>';
-  $('#kick').innerHTML = icon('flame', 'i-sm') + 'Hamburguesas hechas al carbón';
+  $('#brand').innerHTML = T.logo(48) + '<div><div class="brand-name">Tito <b>Restaurant</b></div><div class="brand-sub">Comida al carbón</div></div>';
+  $('#kick').innerHTML = icon('flame', 'i-sm') + 'Comida al carbón';
   $('#b-pedir').innerHTML = icon('bag') + 'Pedir ahora';
   $('#valores').innerHTML = ['Carne preparada al momento', 'Cocción 100% al carbón', 'Ingredientes frescos', 'Salsas de la casa'].map(v => `<li>${icon('check')}${v}</li>`).join('');
   addEventListener('scroll', () => $('#nav').classList.toggle('solid', scrollY > 40), { passive: true });
@@ -149,6 +170,10 @@ footer a { color: var(--mute); }
     try {
       const m = await api('/api/menu'), n = m.negocio;
       const destacados = m.productos.filter(p => p.categoria === 'hamburguesas' && p.imagen).slice(0, 3);
+      const alas = m.productos.filter(p => p.categoria === 'alitas');
+      $('#alitas-t').innerHTML = alas.map(p => `<tr><td>${esc(p.nombre)}</td><td>${p.piezas_promo ? `<b>${p.piezas_promo} alitas</b>` : '<span class="muted">No aplica</span>'}</td><td class="r">${p.sabores_max}</td><td class="r"><b>${money(p.precio)}</b></td></tr>`).join('');
+      $('#sabores').innerHTML = m.sabores.map(f => `<span class="chip">${esc(f)}</span>`).join('');
+      if (m.promo_alitas_hoy) $('#hoy').hidden = false;
       $('#feat').innerHTML = destacados.map(p => `<a class="fcard" href="/menu" style="text-decoration:none;color:inherit"><div class="ph">${foto(p)}</div><div class="tx"><h3>${esc(p.nombre)}</h3><p>${esc(p.descripcion)}</p><span class="pr">${money(p.precio)}</span></div></a>`).join('');
       $('#cats').innerHTML = m.categorias.map(c => `<a class="chip" href="/menu">${esc(c.nombre)}</a>`).join('');
       $('#f-prod').textContent = m.productos.length;

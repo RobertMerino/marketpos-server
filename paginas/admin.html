@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#12100e">
-<link rel="icon" href="/static/img/icono.svg" type="image/svg+xml">
+<link rel="icon" href="/static/img/icono.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/static/css/tito.css">
-<title>Administración · TITO BURGER</title>
+<title>Administración · Tito Restaurant</title>
 <style>
 .thumb { width: 48px; height: 48px; border-radius: 10px; overflow: hidden; flex: none; }
 .thumb img { width: 100%; height: 100%; object-fit: cover; }
@@ -59,7 +59,11 @@
       <div class="grid-2"><label class="field"><span>Teléfono</span><input class="input" name="telefono" maxlength="30"></label><label class="field"><span>WhatsApp (con código de país, ej. 593991234567)</span><input class="input" name="whatsapp" maxlength="20" inputmode="numeric"></label></div>
       <div class="grid-2"><label class="field"><span>Horario</span><input class="input" name="horario" maxlength="80"></label><label class="field"><span>RUC del local (sale en el comprobante)</span><input class="input" name="ruc" maxlength="13" inputmode="numeric"></label></div>
       <div class="grid-2"><label class="field"><span>IVA incluido en los precios (%)</span><input class="input" name="iva" type="number" min="0" max="50"></label><label class="field"><span>Número de mesas</span><input class="input" name="mesas" type="number" min="1" max="200"></label></div>
-      <div class="grid-2"><label class="field"><span>Minutos para marcar un pedido como retrasado</span><input class="input" name="limite_cocina_min" type="number" min="1" max="120"></label><label class="field"><span>Sabores de alitas (separados por coma)</span><input class="input" name="sabores" maxlength="300"></label></div>
+      <label class="field"><span>Minutos para marcar un pedido como retrasado</span><input class="input" name="limite_cocina_min" type="number" min="1" max="120"></label>
+      <fieldset class="card card-pad stack" style="gap:12px;margin:0"><legend class="label" style="padding:0 6px">Alitas</legend>
+        <label class="field"><span>Sabores (separados por coma)</span><input class="input" name="sabores" maxlength="300"></label>
+        <div class="grid-2"><label class="field"><span>Precio del sabor adicional</span><input class="input" name="precio_sabor_extra" type="number" step="0.05" min="0"></label>
+        <label class="field"><span>Días de promoción 50% más (1=lunes … 7=domingo)</span><input class="input" name="dias_promo_alitas" maxlength="20" placeholder="2,4"></label></div></fieldset>
       <label class="field"><span>Mensaje al pie del comprobante</span><input class="input" name="pie_ticket" maxlength="200"></label>
       <label class="switch"><input type="checkbox" name="menu_publico_activo"> Recibir pedidos desde el menú QR y la web</label>
       <div><button class="btn btn-primary btn-lg">Guardar cambios</button></div>
@@ -88,7 +92,7 @@
 <script>
 {
   const { $, $$, esc, money, icon, api, toast, fallo, modal, confirmar, foto } = T;
-  const CATS = { hamburguesas: 'Hamburguesas', cortes: 'Cortes', alitas: 'Alitas', parrilla: 'Parrilla', promociones: 'Promociones', extras: 'Extras', bebidas: 'Bebidas' };
+  const CATS = { hamburguesas: 'Hamburguesas', especialidades: 'Especialidades', asados: 'Asados', antojitos: 'Antojitos', alitas: 'Alitas', limonadas: 'Limonadas', bebidas: 'Bebidas', extras: 'Porciones extra' };
   const ROLES = { admin: 'Administrador', cajero: 'Cajero', cocina: 'Cocina', mesero: 'Mesero' };
   let productos = [], pcat = 'todos', pq = '', yo;
 
@@ -110,7 +114,10 @@
 
   /* ---------- Productos ---------- */
   async function cargarProductos() {
-    productos = (await api('/api/productos')).map(p => ({ ...p, imagen: p.imagen ? '/static/img/' + p.imagen : '' }));
+    productos = (await api('/api/productos')).map(p => {
+      let variantes = []; try { variantes = JSON.parse(p.variantes || '[]').map(([nombre, precio]) => ({ nombre, precio })); } catch (e) { }
+      return { ...p, variantes, imagen: p.imagen ? '/static/img/' + p.imagen : '' };
+    });
     $('#p-cats').innerHTML = [['todos', 'Todos'], ...Object.entries(CATS)].map(([k, v]) => `<button class="chip ${k === pcat ? 'on' : ''}" data-c="${k}">${v}</button>`).join('');
     pintarProductos();
   }
@@ -118,8 +125,8 @@
     const q = pq.toLowerCase();
     const ps = productos.filter(p => (pcat === 'todos' || p.categoria === pcat) && (!q || p.nombre.toLowerCase().includes(q)));
     $('#p-body').innerHTML = ps.length ? ps.map(p => `<tr><td data-l="Producto"><div class="pcell"><span class="thumb">${foto(p)}</span><span><b>${esc(p.nombre)}</b><small>${esc(p.descripcion) || '—'}</small></span></div></td>
-      <td data-l="Categoría">${CATS[p.categoria]}${p.sabores_max ? `<div class="small muted">${p.sabores_min}–${p.sabores_max} sabores</div>` : ''}</td>
-      <td data-l="Precio" class="r"><b>${money(p.precio)}</b></td>
+      <td data-l="Categoría">${CATS[p.categoria] || esc(p.categoria)}${p.sabores_max ? `<div class="small muted">${p.sabores_max} sabor${p.sabores_max > 1 ? 'es' : ''}${p.piezas_promo ? ' · promo ' + p.piezas_promo : ''}</div>` : ''}</td>
+      <td data-l="Precio" class="r"><b>${p.variantes.length ? p.variantes.map(v => `${esc(v.nombre)} ${money(v.precio)}`).join('<br>') : money(p.precio)}</b></td>
       <td data-l="Stock">${p.control_stock ? `<span class="badge ${p.stock <= 0 ? 'b-bad' : p.stock <= p.stock_minimo ? 'b-preparando' : 'b-listo'}">${+p.stock} uds</span>` : '<span class="muted small">Sin control</span>'}</td>
       <td data-l="En el menú"><label class="switch"><input type="checkbox" data-act="${p.id}" ${p.activo ? 'checked' : ''}><span class="small">${p.activo ? 'Visible' : 'Oculto'}</span></label></td>
       <td class="tight"><button class="btn btn-sm" data-ed="${p.id}">${icon('edit', 'i-sm')}Editar</button></td></tr>`).join('')
@@ -144,9 +151,13 @@
           <label class="field"><span>Descripción</span><textarea class="textarea" id="e-desc" maxlength="300">${esc(p.descripcion)}</textarea></label>
           <div class="grid-2"><label class="field"><span>Precio (con IVA)</span><input class="input num" id="e-pre" type="number" step="0.05" min="0" value="${p.precio}"></label>
           <label class="field"><span>Categoría</span><select class="select" id="e-cat">${Object.entries(CATS).map(([k, v]) => `<option value="${k}" ${k === p.categoria ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
-          <fieldset class="card card-pad stack" style="gap:10px;margin:0"><legend class="label" style="padding:0 6px">Sabores (alitas)</legend>
-            <div class="grid-2"><label class="field"><span>Mínimo</span><input class="input" id="e-smin" type="number" min="0" max="10" value="${p.sabores_min}"></label><label class="field"><span>Máximo (0 = no pide sabores)</span><input class="input" id="e-smax" type="number" min="0" max="10" value="${p.sabores_max}"></label></div>
-            <label class="field"><span>Piezas</span><input class="input" id="e-pz" type="number" min="0" value="${p.piezas}"></label></fieldset>
+          <fieldset class="card card-pad stack" style="gap:10px;margin:0"><legend class="label" style="padding:0 6px">Tamaños (ej.: vaso y jarra)</legend>
+            <div id="e-vars" class="stack" style="gap:8px"></div>
+            <button type="button" class="btn btn-sm" id="e-addvar" style="justify-self:start">${icon('plus', 'i-sm')}Agregar tamaño</button>
+            <p class="small muted">Si agregas tamaños, el cliente elige uno y se cobra su precio.</p></fieldset>
+          <fieldset class="card card-pad stack" style="gap:10px;margin:0"><legend class="label" style="padding:0 6px">Alitas</legend>
+            <div class="grid-2"><label class="field"><span>Sabores incluidos (0 = no pide)</span><input class="input" id="e-smax" type="number" min="0" max="10" value="${p.sabores_max}"></label><label class="field"><span>Cantidad de alitas</span><input class="input" id="e-pz" type="number" min="0" value="${p.piezas}"></label></div>
+            <label class="field"><span>Alitas en días de promoción (0 = no aplica)</span><input class="input" id="e-pzp" type="number" min="0" value="${p.piezas_promo || 0}"></label></fieldset>
         </div>
         <div class="stack">
           <div class="imgprev" id="e-img">${foto(p)}</div>
@@ -159,6 +170,10 @@
       pie: `${n ? '' : `<button class="btn btn-danger" id="e-del" style="flex:0 1 auto">${icon('trash', 'i-sm')}Eliminar</button>`}<button class="btn" data-x>Cancelar</button><button class="btn btn-primary" id="e-ok">Guardar</button>`,
     });
     $('#e-stk', d).onchange = e => $('#e-min-w', d).hidden = !e.target.checked;
+    const filaVar = (v = { nombre: '', precio: '' }) => `<div class="row" style="flex-wrap:nowrap;gap:6px"><input class="input" data-vn placeholder="Vaso" value="${esc(v.nombre)}" maxlength="30"><input class="input num" data-vp type="number" step="0.05" min="0" placeholder="0.00" value="${v.precio}" style="max-width:110px"><button type="button" class="btn btn-ghost icon-btn" data-vx aria-label="Quitar">${icon('x', 'i-sm')}</button></div>`;
+    $('#e-vars', d).innerHTML = (p.variantes || []).map(filaVar).join('');
+    $('#e-addvar', d).onclick = () => $('#e-vars', d).insertAdjacentHTML('beforeend', filaVar());
+    $('#e-vars', d).onclick = e => e.target.closest('[data-vx]')?.parentElement.remove();
     $('#e-file', d) && ($('#e-file', d).onchange = async e => {
       const f = e.target.files[0]; if (!f) return;
       const fd = new FormData(); fd.append('imagen', f);
@@ -166,9 +181,9 @@
     });
     $('#e-ok', d).onclick = async () => {
       const body = { nombre: $('#e-nom', d).value, descripcion: $('#e-desc', d).value, precio: $('#e-pre', d).value, categoria: $('#e-cat', d).value,
-        sabores_min: +$('#e-smin', d).value, sabores_max: +$('#e-smax', d).value, piezas: +$('#e-pz', d).value, activo: $('#e-act', d).checked,
+        sabores_min: +$('#e-smax', d).value ? 1 : 0, sabores_max: +$('#e-smax', d).value, piezas: +$('#e-pz', d).value, piezas_promo: +$('#e-pzp', d).value, activo: $('#e-act', d).checked,
+        variantes: [...d.querySelectorAll('#e-vars .row')].map(r => ({ nombre: r.querySelector('[data-vn]').value.trim(), precio: r.querySelector('[data-vp]').value })).filter(v => v.nombre),
         control_stock: $('#e-stk', d).checked, stock_minimo: +$('#e-min', d).value };
-      if (body.sabores_max && !body.sabores_min) body.sabores_min = 1;
       try { await api(n ? '/api/productos' : '/api/productos/' + p.id, { method: n ? 'POST' : 'PATCH', body }); d.close(); toast(n ? 'Producto creado' : 'Cambios guardados'); cargarProductos(); } catch (er) { fallo(er); }
     };
     $('#e-del', d) && ($('#e-del', d).onclick = async () => {

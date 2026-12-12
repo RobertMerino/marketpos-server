@@ -7,6 +7,7 @@ Abrir:      http://localhost:5000          (web pública)
             http://localhost:5000/login    (personal)
 """
 import io
+import json
 import os
 import secrets
 import shutil
@@ -22,7 +23,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(BASE, "datos")
+DATA = os.environ.get("TITO_DATOS") or os.path.join(BASE, "datos")
 DB_PATH = os.path.join(DATA, "tito.db")
 PAGES = os.path.join(BASE, "paginas")
 STATIC = os.path.join(BASE, "static")
@@ -53,18 +54,25 @@ app.config.update(
 
 ROLES = {"admin": "Administrador", "cajero": "Cajero", "cocina": "Cocina", "mesero": "Mesero"}
 CATEGORIAS = [
-    ("hamburguesas", "Hamburguesas"), ("cortes", "Cortes"), ("alitas", "Alitas"),
-    ("parrilla", "Parrilla"), ("promociones", "Promociones"), ("extras", "Extras"),
-    ("bebidas", "Bebidas"),
+    # id, nombre, lo que incluye (sale en el menú)
+    ("hamburguesas", "Hamburguesas al carbón", "Todas las hamburguesas incluyen papas fritas."),
+    ("especialidades", "Especialidades", "Incluyen chimichurri, ensalada y papas fritas."),
+    ("asados", "Asados", "Incluyen chorizo parrillero, chimichurri, ensalada y papas fritas."),
+    ("antojitos", "Antojitos", ""),
+    ("alitas", "Alitas", "Incluyen papas fritas, zanahoria y apio."),
+    ("limonadas", "Limonadas", "Naturales y refrescantes."),
+    ("bebidas", "Bebidas", "Para acompañar tu comida."),
+    ("extras", "Porciones extra", "El complemento perfecto."),
 ]
-CAT_KEYS = {c for c, _ in CATEGORIAS}
+CAT_NOMBRE = {c: n for c, n, _ in CATEGORIAS}
+CAT_KEYS = set(CAT_NOMBRE)
 TIPOS = {"mesa": "Mesa", "llevar": "Para llevar", "delivery": "Delivery"}
 METODOS = {"efectivo": "Efectivo", "tarjeta": "Tarjeta", "transferencia": "Transferencia"}
 ESTADOS = ["nuevo", "preparando", "listo", "entregado", "cancelado"]
 
 AJUSTES_INICIALES = {
-    "nombre": "TITO BURGER",
-    "eslogan": "Hamburguesas y parrilla al carbón",
+    "nombre": "Tito Restaurant",
+    "eslogan": "Comida al carbón",
     "direccion": "Av. Principal y Calle Central, Ambato",
     "telefono": "099 999 9999",
     "whatsapp": "593999999999",
@@ -73,7 +81,9 @@ AJUSTES_INICIALES = {
     "iva": "15",
     "mesas": "8",
     "limite_cocina_min": "15",
-    "sabores": "BBQ Clásica, BBQ Picante, Miel y Mostaza, Parmesano, Maracuyá",
+    "sabores": "BBQ, BBQ picante, Miel y mostaza, Parmesano, Maracuyá",
+    "precio_sabor_extra": "1.50",
+    "dias_promo_alitas": "2,4",
     "pie_ticket": "¡Gracias por tu visita! Documento sin validez tributaria.",
     "menu_publico_activo": "1",
 }
@@ -92,7 +102,8 @@ CREATE TABLE IF NOT EXISTS productos(
   precio REAL NOT NULL, categoria TEXT NOT NULL, imagen TEXT DEFAULT '',
   activo INTEGER DEFAULT 1, orden INTEGER DEFAULT 0,
   piezas INTEGER DEFAULT 0, sabores_min INTEGER DEFAULT 0, sabores_max INTEGER DEFAULT 0,
-  control_stock INTEGER DEFAULT 0, stock REAL DEFAULT 0, stock_minimo REAL DEFAULT 0);
+  control_stock INTEGER DEFAULT 0, stock REAL DEFAULT 0, stock_minimo REAL DEFAULT 0,
+  variantes TEXT DEFAULT '', piezas_promo INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS pedidos(
   id INTEGER PRIMARY KEY, numero INTEGER, token TEXT, creado TEXT NOT NULL,
   tipo TEXT NOT NULL, mesa INTEGER, fuente TEXT NOT NULL,
@@ -104,7 +115,7 @@ CREATE TABLE IF NOT EXISTS pedidos(
 CREATE TABLE IF NOT EXISTS pedido_items(
   id INTEGER PRIMARY KEY, pedido_id INTEGER NOT NULL, producto_id INTEGER,
   nombre TEXT NOT NULL, precio REAL NOT NULL, cantidad INTEGER NOT NULL,
-  sabores TEXT DEFAULT '', nota TEXT DEFAULT '');
+  sabores TEXT DEFAULT '', nota TEXT DEFAULT '', variante TEXT DEFAULT '');
 CREATE TABLE IF NOT EXISTS ventas(
   id INTEGER PRIMARY KEY, numero INTEGER NOT NULL, creado TEXT NOT NULL,
   metodo TEXT NOT NULL, subtotal REAL, descuento_pct REAL DEFAULT 0, descuento REAL DEFAULT 0,
@@ -123,56 +134,46 @@ CREATE INDEX IF NOT EXISTS ix_items_ped ON pedido_items(pedido_id);
 CREATE INDEX IF NOT EXISTS ix_ventas_creado ON ventas(creado);
 """
 
-D_BURGER = "+ Papas Tito"
-D_CORTE = "+ Chorizo, ensalada, chimichurri y Papas Tito"
-D_FILETE = "Jugoso filete + chorizo, ensalada y Papas Tito"
+MENU_VERSION = "2"
+# nombre, descripción, precio, categoría, imagen, extra
+# extra: {"piezas", "piezas_promo", "sabores_min", "sabores_max", "variantes": [[nombre, precio], ...]}
 MENU_INICIAL = [
-    # nombre, descripción, precio, categoría, imagen, piezas, sabores_min, sabores_max
-    ("Tito Burger", "Carne, queso cheddar, cebolla caramelizada, mayonesa Tito, morrón asado, mermelada de tocino " + D_BURGER, 5.00, "hamburguesas", "productos/tito-burger.jpg", 0, 0, 0),
-    ("Hawai", "Carne, piña asada, queso cheddar, cebolla caramelizada, mayonesa finas hierbas " + D_BURGER, 3.75, "hamburguesas", "productos/hawai.jpg", 0, 0, 0),
-    ("The Big Boss", "Doble carne, doble queso cheddar " + D_BURGER, 5.50, "hamburguesas", "productos/big-boss.jpg", 0, 0, 0),
-    ("Parrillera", "Carne, chorizo paisa, queso cheddar, chimichurri " + D_BURGER, 3.95, "hamburguesas", "productos/parrillera.jpg", 0, 0, 0),
-    ("Hulk", "Triple carne, chorizo paisa, triple queso cheddar " + D_BURGER, 7.00, "hamburguesas", "", 0, 0, 0),
-    ("Clásica", "Carne, queso cheddar, cebolla caramelizada, mayonesa de morrón", 2.50, "hamburguesas", "", 0, 0, 0),
-    ("Clásica + Papas", "Clásica " + D_BURGER, 3.00, "hamburguesas", "", 0, 0, 0),
-    ("Picaña", D_CORTE, 10.00, "cortes", "", 0, 0, 0),
-    ("Bife de chorizo", D_CORTE, 10.00, "cortes", "", 0, 0, 0),
-    ("Ribeye", D_CORTE, 9.00, "cortes", "", 0, 0, 0),
-    ("T-Bone", D_CORTE, 10.00, "cortes", "", 0, 0, 0),
-    ("Cordero", D_CORTE, 7.00, "cortes", "", 0, 0, 0),
-    ("Lomito de res", D_FILETE, 5.00, "cortes", "", 0, 0, 0),
-    ("Pollo a la parrilla", D_FILETE, 4.50, "cortes", "productos/pollo-parrilla.jpg", 0, 0, 0),
-    ("Chuleta de cerdo", D_FILETE, 5.00, "cortes", "", 0, 0, 0),
-    ("4 Alitas", "8 piezas · elige 1 sabor", 6.00, "alitas", "", 8, 1, 1),
-    ("8 Alitas", "16 piezas · elige hasta 3 sabores", 10.00, "alitas", "", 16, 1, 3),
-    ("12 Alitas", "24 piezas · elige hasta 4 sabores", 14.00, "alitas", "", 24, 1, 4),
-    ("15 Alitas", "30 piezas · elige hasta 4 sabores", 16.00, "alitas", "", 30, 1, 4),
-    ("20 Alitas", "40 piezas · elige hasta 5 sabores", 21.00, "alitas", "", 40, 1, 5),
-    ("Super Picadita", "Pollo, lomo, doble chorizo, cuero, chimichurri + Papas Tito", 7.00, "parrilla", "", 0, 0, 0),
-    ("Parrillada Tito", "Pollo, lomo, chuleta, triple chorizo, cuero, ensalada, chimichurri + Papas Tito", 9.00, "parrilla", "", 0, 0, 0),
-    ("Costillas BBQ", "Costilla especial bañada en salsa BBQ + Papas Tito", 7.00, "parrilla", "", 0, 0, 0),
-    ("Papa con chilly", "Queso mozzarella, fréjol, carne molida + Papas Tito", 4.50, "parrilla", "", 0, 0, 0),
-    ("Chory Papa", "Chorizo paisa, chimichurri + Papas Tito", 4.00, "parrilla", "", 0, 0, 0),
-    ("Choripán", "Chorizo paisa, chimichurri, mayonesa de morrón + Papas Tito", 3.50, "parrilla", "", 0, 0, 0),
-    ("Kit Estrella", "Tito Burger + limonada + Papas Tito extra", 7.00, "promociones", "", 0, 0, 0),
-    ("Combo Pareja", "2 hamburguesas + 2 limonadas + Papas Tito", 11.00, "promociones", "", 0, 0, 0),
-    ("Combo Compartir", "Parrillada + jarra de limonada + Papas Tito", 14.00, "promociones", "", 0, 0, 0),
-    ("Combo Familiar", "3 hamburguesas + 3 limonadas + Papas Tito", 16.00, "promociones", "", 0, 0, 0),
-    ("Papas Tito", "Papas fritas crujientes", 1.50, "extras", "", 0, 0, 0),
-    ("Chorizo normal", "", 1.00, "extras", "", 0, 0, 0),
-    ("Chorizo paisa", "", 1.50, "extras", "", 0, 0, 0),
-    ("Carne de hamburguesa", "", 1.50, "extras", "", 0, 0, 0),
-    ("Piña", "", 0.75, "extras", "", 0, 0, 0),
-    ("Cuero", "", 2.00, "extras", "", 0, 0, 0),
-    ("Ensalada", "", 1.50, "extras", "", 0, 0, 0),
-    ("Mayonesa Tito", "", 2.00, "extras", "", 0, 0, 0),
-    ("Limonada", "Natural", 2.50, "bebidas", "", 0, 0, 0),
-    ("Jarra limonada Fresh", "", 5.00, "bebidas", "", 0, 0, 0),
-    ("Jarra limonada rosada", "", 5.00, "bebidas", "", 0, 0, 0),
-    ("Jarra limonada frutos rojos", "", 5.00, "bebidas", "", 0, 0, 0),
-    ("Coca-Cola", "", 1.50, "bebidas", "", 0, 0, 0),
-    ("Agua", "", 1.00, "bebidas", "", 0, 0, 0),
+    ("Hamburguesa Tito", "Queso cheddar, cebolla caramelizada, mayonesa especial Tito, morrón asado y mermelada de tocino.", 4.75, "hamburguesas", "productos/tito-burger.jpg", {}),
+    ("Hamburguesa doble", "Doble carne, doble queso cheddar, cebolla caramelizada, mayonesa finas hierbas y mayonesa morrón.", 6.00, "hamburguesas", "productos/big-boss.jpg", {}),
+    ("Hamburguesa parrillera", "Chorizo paisa, queso cheddar, chimichurri, cebolla caramelizada y mayonesa morrón.", 4.25, "hamburguesas", "productos/parrillera.jpg", {}),
+    ("Hamburguesa hawaiana", "Piña asada, queso cheddar, cebolla caramelizada y mayonesa finas hierbas.", 3.75, "hamburguesas", "productos/hawai.jpg", {}),
+    ("Hamburguesa clásica", "Queso cheddar, cebolla caramelizada y mayonesa morrón.", 3.25, "hamburguesas", "productos/hamburguesa-carbon.jpg", {}),
+    ("Parrillada Tito", "Chuleta, lomo, pollo, cuero, chorizo parrillero y chorizo paisa.", 11.90, "especialidades", "productos/cortes.jpg", {}),
+    ("Súper picadita", "Lomo, pollo, cuero, chorizo parrillero y chorizo paisa.", 8.50, "especialidades", "productos/cortes.jpg", {}),
+    ("Ribeye", "", 9.50, "especialidades", "productos/cortes.jpg", {}),
+    ("T-bone", "", 10.00, "especialidades", "productos/cortes.jpg", {}),
+    ("Picaña", "", 10.50, "especialidades", "productos/cortes.jpg", {}),
+    ("Lomo de res", "", 6.00, "asados", "productos/cortes.jpg", {}),
+    ("Filete de pollo", "", 5.50, "asados", "productos/pollo-parrilla.jpg", {}),
+    ("Chuleta de cerdo", "", 6.00, "asados", "", {}),
+    ("Costillas BBQ", "Ensalada y papas fritas.", 7.00, "antojitos", "productos/costillas-bbq.jpg", {}),
+    ("Choripán clásico", "Mayonesa morrón, chimichurri y papas fritas.", 4.00, "antojitos", "", {}),
+    ("Papa chili", "Carne molida, frijoles y queso cheddar.", 5.00, "antojitos", "", {}),
+    ("6 alitas", "1 sabor. No aplica a la promoción.", 5.49, "alitas", "productos/alitas.jpg", {"piezas": 6, "sabores_min": 1, "sabores_max": 1}),
+    ("8 alitas", "2 sabores. Martes y jueves: 12 alitas.", 7.49, "alitas", "productos/alitas.jpg", {"piezas": 8, "piezas_promo": 12, "sabores_min": 1, "sabores_max": 2}),
+    ("16 alitas", "3 sabores. Martes y jueves: 24 alitas.", 13.99, "alitas", "productos/alitas.jpg", {"piezas": 16, "piezas_promo": 24, "sabores_min": 1, "sabores_max": 3}),
+    ("22 alitas", "4 sabores. Martes y jueves: 33 alitas.", 18.49, "alitas", "productos/alitas.jpg", {"piezas": 22, "piezas_promo": 33, "sabores_min": 1, "sabores_max": 4}),
+    ("Limonada", "", 1.25, "limonadas", "productos/limonadas.jpg", {"variantes": [["Vaso", 1.25], ["Jarra", 3.50]]}),
+    ("Limonada rosada", "", 1.50, "limonadas", "productos/limonadas.jpg", {"variantes": [["Vaso", 1.50], ["Jarra", 4.00]]}),
+    ("Limonada frutos rojos", "", 1.75, "limonadas", "productos/limonadas.jpg", {"variantes": [["Vaso", 1.75], ["Jarra", 4.50]]}),
+    ("Limonada fresh", "", 2.00, "limonadas", "productos/limonadas.jpg", {"variantes": [["Vaso", 2.00], ["Jarra", 5.00]]}),
+    ("Gaseosa personal", "", 0.75, "bebidas", "", {}),
+    ("Gaseosa de 1 litro", "", 1.50, "bebidas", "", {}),
+    ("Gaseosa de 1.5 litros", "", 2.00, "bebidas", "", {}),
+    ("Fuze Tea grande", "", 2.50, "bebidas", "", {}),
+    ("Fuze Tea mediano", "", 1.75, "bebidas", "", {}),
+    ("Porción de papas", "", 1.50, "extras", "", {}),
+    ("Porción de carne de hamburguesa", "", 1.50, "extras", "", {}),
+    ("Porción de ensalada", "", 1.50, "extras", "", {}),
+    ("Porción de piña", "", 0.50, "extras", "", {}),
 ]
+STOCK_INICIAL = [("Gaseosa personal", 24), ("Gaseosa de 1 litro", 12), ("Gaseosa de 1.5 litros", 12),
+                 ("Fuze Tea grande", 12), ("Fuze Tea mediano", 12), ("Costillas BBQ", 10), ("Picaña", 8), ("T-bone", 8)]
 
 
 def db():
@@ -204,26 +205,49 @@ def init_db():
     conn = sqlite3.connect(DB_PATH)
     conn.executescript(SCHEMA)
     conn.execute("PRAGMA journal_mode=WAL")
+    # Columnas agregadas en versiones nuevas (bases creadas antes)
+    for tabla, col, tipo in [("productos", "variantes", "TEXT DEFAULT ''"), ("productos", "piezas_promo", "INTEGER DEFAULT 0"),
+                             ("pedido_items", "variante", "TEXT DEFAULT ''")]:
+        cols = [r[1] for r in conn.execute(f"PRAGMA table_info({tabla})")]
+        if col not in cols:
+            conn.execute(f"ALTER TABLE {tabla} ADD COLUMN {col} {tipo}")
+    # Ajustes que cambiaron de valor por defecto: se actualizan solo si nadie los editó
+    viejos = {"nombre": "TITO BURGER", "eslogan": "Hamburguesas y parrilla al carbón",
+              "sabores": "BBQ Clásica, BBQ Picante, Miel y Mostaza, Parmesano, Maracuyá"}
+    for k, v in viejos.items():
+        conn.execute("UPDATE ajustes SET valor=? WHERE clave=? AND valor=?", (AJUSTES_INICIALES[k], k, v))
     for k, v in AJUSTES_INICIALES.items():
         conn.execute("INSERT OR IGNORE INTO ajustes(clave, valor) VALUES(?,?)", (k, v))
-    if conn.execute("SELECT COUNT(*) FROM productos").fetchone()[0] == 0:
-        for i, p in enumerate(MENU_INICIAL):
+    version = (conn.execute("SELECT valor FROM ajustes WHERE clave='menu_version'").fetchone() or [""])[0]
+    if version != MENU_VERSION:
+        # Carga el menú oficial. Lo anterior con ventas se oculta (queda en el historial); lo demás se borra.
+        conn.execute("UPDATE productos SET activo=0 WHERE id IN (SELECT DISTINCT producto_id FROM pedido_items)")
+        conn.execute("DELETE FROM movimientos WHERE producto_id NOT IN (SELECT DISTINCT producto_id FROM pedido_items WHERE producto_id IS NOT NULL)")
+        conn.execute("DELETE FROM productos WHERE id NOT IN (SELECT DISTINCT producto_id FROM pedido_items WHERE producto_id IS NOT NULL)")
+        for i, (nombre, desc, precio, cat, img, x) in enumerate(MENU_INICIAL):
             conn.execute(
-                "INSERT INTO productos(nombre,descripcion,precio,categoria,imagen,orden,piezas,sabores_min,sabores_max)"
-                " VALUES(?,?,?,?,?,?,?,?,?)", (*p[:5], i, *p[5:]))
-        # Productos con control de inventario por defecto (como en el panel anterior)
-        for nombre, stock in [("Limonada", 30), ("Coca-Cola", 24), ("Agua", 24), ("Costillas BBQ", 12), ("Picaña", 8)]:
-            conn.execute("UPDATE productos SET control_stock=1, stock=?, stock_minimo=5 WHERE nombre=?", (stock, nombre))
+                "INSERT INTO productos(nombre,descripcion,precio,categoria,imagen,orden,piezas,piezas_promo,sabores_min,sabores_max,variantes)"
+                " VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                (nombre, desc, precio, cat, img, i, x.get("piezas", 0), x.get("piezas_promo", 0), x.get("sabores_min", 0),
+                 x.get("sabores_max", 0), json.dumps(x["variantes"], ensure_ascii=False) if x.get("variantes") else ""))
+        for nombre, stock in STOCK_INICIAL:
+            conn.execute("UPDATE productos SET control_stock=1, stock=?, stock_minimo=4 WHERE nombre=? AND activo=1", (stock, nombre))
+        conn.execute("INSERT OR REPLACE INTO ajustes(clave, valor) VALUES('menu_version', ?)", (MENU_VERSION,))
     if conn.execute("SELECT COUNT(*) FROM usuarios").fetchone()[0] == 0:
-        clave = secrets.token_urlsafe(6)
+        # En la nube (Render) se puede fijar la clave con la variable de entorno TITO_ADMIN_CLAVE
+        fija = os.environ.get("TITO_ADMIN_CLAVE", "")
+        clave = fija if len(fija) >= 8 else secrets.token_urlsafe(6)
         conn.execute(
-            "INSERT INTO usuarios(usuario,nombre,rol,clave_hash,cambiar_clave,creado) VALUES(?,?,?,?,1,?)",
-            ("admin", "Administrador", "admin", generate_password_hash(clave), ahora()))
-        with open(os.path.join(DATA, "CLAVE_INICIAL_ADMIN.txt"), "w", encoding="utf-8") as f:
-            f.write(f"Usuario: admin\nContraseña temporal: {clave}\n"
-                    "Se pedirá cambiarla en el primer ingreso. Borra este archivo después.\n")
-        print("\n  Primer arranque: usuario 'admin', contraseña temporal:", clave)
-        print("  (también quedó en datos/CLAVE_INICIAL_ADMIN.txt)\n")
+            "INSERT INTO usuarios(usuario,nombre,rol,clave_hash,cambiar_clave,creado) VALUES(?,?,?,?,?,?)",
+            ("admin", "Administrador", "admin", generate_password_hash(clave), 0 if fija else 1, ahora()))
+        if not fija:
+            with open(os.path.join(DATA, "CLAVE_INICIAL_ADMIN.txt"), "w", encoding="utf-8") as f:
+                f.write(f"Usuario: admin\nContraseña temporal: {clave}\n"
+                        "Se pedirá cambiarla en el primer ingreso. Borra este archivo después.\n")
+            print("\n  Primer arranque: usuario 'admin', contraseña temporal:", clave, flush=True)
+            print("  (también quedó en datos/CLAVE_INICIAL_ADMIN.txt)\n", flush=True)
+        else:
+            print("\n  Primer arranque: usuario 'admin' creado con la clave de TITO_ADMIN_CLAVE\n", flush=True)
     conn.commit()
     conn.close()
 
@@ -475,9 +499,23 @@ def producto_publico(p):
     return {
         "id": p["id"], "nombre": p["nombre"], "descripcion": p["descripcion"], "precio": p["precio"],
         "categoria": p["categoria"], "imagen": ("/static/img/" + p["imagen"]) if p["imagen"] else "",
-        "piezas": p["piezas"], "sabores_min": p["sabores_min"], "sabores_max": p["sabores_max"],
-        "disponible": disponible,
+        "piezas": p["piezas"], "piezas_promo": p["piezas_promo"], "sabores_min": p["sabores_min"],
+        "sabores_max": p["sabores_max"], "variantes": variantes_de(p), "disponible": disponible,
     }
+
+
+def variantes_de(p):
+    try:
+        v = json.loads(p["variantes"] or "[]")
+        return [{"nombre": str(x[0]), "precio": float(x[1])} for x in v if len(x) == 2]
+    except (ValueError, TypeError):
+        return []
+
+
+def promo_alitas_hoy(a=None):
+    a = a or ajustes()
+    dias = {d.strip() for d in (a.get("dias_promo_alitas") or "").split(",")}
+    return str(date.today().isoweekday()) in dias
 
 
 @app.get("/api/menu")
@@ -487,11 +525,13 @@ def api_menu():
     return jsonify(
         negocio={k: a.get(k, "") for k in ("nombre", "eslogan", "direccion", "telefono", "whatsapp", "horario")},
         pedidos_activos=a.get("menu_publico_activo") == "1",
-        categorias=[{"id": c, "nombre": n} for c, n in CATEGORIAS],
+        categorias=[{"id": c, "nombre": n, "nota": nota} for c, n, nota in CATEGORIAS],
         productos=[producto_publico(p) for p in productos],
         sabores=lista_sabores(a),
         mesas=int(numero(a.get("mesas"), 8)),
         limite_cocina_min=int(numero(a.get("limite_cocina_min"), 15)),
+        promo_alitas_hoy=promo_alitas_hoy(a),
+        precio_sabor_extra=numero(a.get("precio_sabor_extra"), 0, 0, 100),
     )
 
 
@@ -505,7 +545,10 @@ def armar_items(items_in, publico):
         raise ErrorAPI("El pedido no tiene productos.")
     if len(items_in) > 60:
         raise ErrorAPI("Demasiados productos en un solo pedido.")
-    sabores_ok = set(lista_sabores())
+    a = ajustes()
+    sabores_ok = set(lista_sabores(a))
+    extra_sabor = numero(a.get("precio_sabor_extra"), 0, 0, 100)
+    promo = promo_alitas_hoy(a)
     salida, total = [], 0.0
     for it in items_in:
         if not isinstance(it, dict):
@@ -520,16 +563,32 @@ def armar_items(items_in, publico):
         if not isinstance(sabores, list):
             sabores = []
         sabores = [texto(s, 40) for s in sabores][:10]
+        nombre, precio, variante = p["nombre"], p["precio"], ""
+        variantes = variantes_de(p)
+        if variantes:  # p. ej. limonada en vaso o jarra
+            elegida = next((v for v in variantes if v["nombre"] == it.get("variante")), None)
+            if not elegida:
+                raise ErrorAPI(f"{p['nombre']}: elige {' o '.join(v['nombre'].lower() for v in variantes)}.")
+            variante, precio = elegida["nombre"], elegida["precio"]
+            nombre = f"{p['nombre']} · {variante}"
         if p["sabores_max"]:
-            if not (p["sabores_min"] <= len(sabores) <= p["sabores_max"]):
-                raise ErrorAPI(f"{p['nombre']}: elige entre {p['sabores_min']} y {p['sabores_max']} sabores.")
+            if len(set(sabores)) != len(sabores):
+                raise ErrorAPI("No repitas sabores.")
+            maximo = p["sabores_max"] + (len(sabores_ok) if extra_sabor else 0)
+            if not (p["sabores_min"] <= len(sabores) <= maximo):
+                raise ErrorAPI(f"{p['nombre']}: elige al menos {p['sabores_min']} sabor.")
             if sabores_ok and any(s not in sabores_ok for s in sabores):
                 raise ErrorAPI("Sabor no válido.")
+            extras = max(0, len(sabores) - p["sabores_max"])
+            precio += extras * extra_sabor  # sabor adicional de alitas
+            if promo and p["piezas_promo"]:
+                nombre = f"{p['nombre']} → {p['piezas_promo']} (promo)"
         else:
             sabores = []
-        salida.append({"producto_id": p["id"], "nombre": p["nombre"], "precio": p["precio"],
+        precio = r2(precio)
+        salida.append({"producto_id": p["id"], "nombre": nombre, "precio": precio, "variante": variante,
                        "cantidad": cant, "sabores": ", ".join(sabores), "nota": texto(it.get("nota"), 140)})
-        total += p["precio"] * cant
+        total += precio * cant
     return salida, r2(total)
 
 
@@ -566,8 +625,8 @@ def crear_pedido(d, fuente, publico, usuario_id=None):
          direccion, texto(cliente.get("ubicacion"), 80), texto(d.get("notas"), 300), total, usuario_id))
     pid = cur.lastrowid
     for it in items:
-        con.execute("INSERT INTO pedido_items(pedido_id,producto_id,nombre,precio,cantidad,sabores,nota) VALUES(?,?,?,?,?,?,?)",
-                    (pid, it["producto_id"], it["nombre"], it["precio"], it["cantidad"], it["sabores"], it["nota"]))
+        con.execute("INSERT INTO pedido_items(pedido_id,producto_id,nombre,precio,cantidad,sabores,nota,variante) VALUES(?,?,?,?,?,?,?,?)",
+                    (pid, it["producto_id"], it["nombre"], it["precio"], it["cantidad"], it["sabores"], it["nota"], it["variante"]))
     con.commit()
     return pid
 
@@ -648,8 +707,8 @@ def api_editar_items(pid):
     con = db()
     con.execute("DELETE FROM pedido_items WHERE pedido_id=?", (pid,))
     for it in items:
-        con.execute("INSERT INTO pedido_items(pedido_id,producto_id,nombre,precio,cantidad,sabores,nota) VALUES(?,?,?,?,?,?,?)",
-                    (pid, it["producto_id"], it["nombre"], it["precio"], it["cantidad"], it["sabores"], it["nota"]))
+        con.execute("INSERT INTO pedido_items(pedido_id,producto_id,nombre,precio,cantidad,sabores,nota,variante) VALUES(?,?,?,?,?,?,?,?)",
+                    (pid, it["producto_id"], it["nombre"], it["precio"], it["cantidad"], it["sabores"], it["nota"], it["variante"]))
     con.execute("UPDATE pedidos SET total=? WHERE id=?", (total, pid))
     con.commit()
     return jsonify(pedidos_completos("p.id=?", (pid,))[0])
@@ -896,7 +955,7 @@ def datos_reporte(desde, hasta):
         "por_dia": agrupar(lambda v: v["creado"][:10]),
         "por_cajero": agrupar(lambda v: v["cajero"] or "—"),
         "productos": productos,
-        "por_categoria": [{"categoria": dict(CATEGORIAS).get(c["categoria"], c["categoria"]), "total": r2(c["total"])}
+        "por_categoria": [{"categoria": CAT_NOMBRE.get(c["categoria"], c["categoria"]), "total": r2(c["total"])}
                           for c in por_categoria],
         "ventas": ventas,
     }
@@ -1065,7 +1124,16 @@ def validar_producto(d, parcial=False):
     for k in ("activo", "control_stock"):
         if k in d:
             out[k] = 1 if d[k] else 0
-    for k in ("piezas", "sabores_min", "sabores_max", "orden"):
+    if "variantes" in d:
+        vs = d["variantes"] if isinstance(d["variantes"], list) else []
+        limpias = []
+        for v in vs[:6]:
+            if isinstance(v, dict) and texto(v.get("nombre"), 30):
+                limpias.append([texto(v["nombre"], 30), r2(numero(v.get("precio"), 0, 0, 10000))])
+        out["variantes"] = json.dumps(limpias, ensure_ascii=False) if limpias else ""
+        if limpias:
+            out["precio"] = min(v[1] for v in limpias)  # el precio base es el de la opción más barata
+    for k in ("piezas", "piezas_promo", "sabores_min", "sabores_max", "orden"):
         if k in d:
             out[k] = int(numero(d[k], 0, 0, 999))
     if "stock_minimo" in d:

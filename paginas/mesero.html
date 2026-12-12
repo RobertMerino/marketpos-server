@@ -4,200 +4,370 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#12100e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="/static/img/icono.png" type="image/png">
+<link rel="apple-touch-icon" href="/static/img/icono.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/static/css/tito.css">
-<title>Mesas · Tito Restaurant</title>
+<title>Mesero · Tito Restaurant</title>
 <style>
-.page { max-width: 1100px; padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
-.sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
-.sum div { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
-.sum b { font-family: var(--display); font-size: 30px; line-height: 1; display: block; }
-.sum span { font-size: 12px; color: var(--mute); font-weight: 600; }
-.tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
-.tb { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px; min-height: 132px; text-align: start; display: flex; flex-direction: column; gap: 6px; }
-.tb:hover { border-color: #5c4f43; }
-.tb .n { font-family: var(--display); font-size: 44px; line-height: .9; }
-.tb .st { font-size: 13px; font-weight: 600; color: var(--ok); }
-.tb.busy { background: linear-gradient(160deg, #2c2016 0%, var(--panel) 70%); border-color: #6a4426; }
-.tb.busy .st { color: var(--ember-2); }
-.tb .tot { margin-top: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
-.tb .flags { position: absolute; top: 12px; inset-inline-end: 12px; display: grid; gap: 4px; justify-items: end; }
-.tb.ready { border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok); }
-.back { margin-bottom: 14px; }
-.list { display: grid; gap: 10px; }
-.item { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px; text-align: start; width: 100%; }
-.item .ph { width: 72px; height: 72px; border-radius: 10px; overflow: hidden; }
-.item .ph img { width: 100%; height: 100%; object-fit: cover; }
-.item .nm { font-weight: 700; }
-.item .ds { font-size: 12.5px; color: var(--mute); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.item .pr { font-weight: 700; color: var(--ember-2); font-variant-numeric: tabular-nums; }
-.item .add { width: 44px; height: 44px; border-radius: 12px; background: var(--ember); color: var(--ember-ink); display: grid; place-items: center; position: relative; }
-.item .add em { position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; border-radius: 99px; background: var(--ink); color: var(--bg); font-style: normal; font-size: 12px; font-weight: 800; display: grid; place-items: center; padding: 0 5px; }
-.item.off { opacity: .45; pointer-events: none; }
-.sticky-tools { position: sticky; top: 63px; z-index: 5; background: var(--bg); padding: 8px 0 12px; display: grid; gap: 10px; }
-.cartbar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 20; max-width: 1076px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 8px 0 18px; min-height: 64px; border-radius: 18px; background: var(--ember); color: var(--ember-ink); font-weight: 700; box-shadow: 0 18px 40px rgba(0,0,0,.5); border: 0; width: auto; }
-.cartbar .btn { background: var(--ember-ink); color: var(--ink); border: 0; }
+body { padding-bottom: calc(86px + env(safe-area-inset-bottom)); -webkit-tap-highlight-color: transparent; user-select: none; }
+/* ---------- Barra superior propia ---------- */
+.appbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 14px 10px; background: rgba(18,16,14,.95); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.appbar img { width: 40px; height: 40px; }
+.appbar .who { line-height: 1.15; flex: 1; }
+.appbar .who b { display: block; font-size: 15px; }
+.appbar .who span { font-size: 12px; color: var(--mute); }
+.appbar .icon-btn { border-radius: 12px; }
+.wrap { max-width: 720px; margin: 0 auto; padding: 14px 14px 0; }
+.title { display: flex; align-items: end; justify-content: space-between; gap: 10px; margin: 4px 0 14px; }
+.title h1 { font-size: 34px; }
+.title p { color: var(--mute); font-size: 13.5px; }
+/* ---------- Navegación inferior ---------- */
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: rgba(24,21,18,.97); backdrop-filter: blur(10px); border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+.tabs button { border: 0; background: none; display: grid; justify-items: center; gap: 3px; padding: 8px 4px; border-radius: 12px; color: var(--mute); font-size: 12px; font-weight: 600; position: relative; }
+.tabs button .i { width: 24px; height: 24px; }
+.tabs button.on { color: var(--ember-2); background: var(--ember-soft); }
+.tabs .count { position: absolute; top: 2px; left: calc(50% + 6px); }
+/* ---------- Mesas ---------- */
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--mute); margin-bottom: 12px; flex-wrap: wrap; }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-inline-end: 6px; vertical-align: -1px; }
+.tables { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.tb { position: relative; aspect-ratio: 1; border-radius: 20px; border: 2px solid var(--line); background: var(--panel); display: grid; place-items: center; align-content: center; gap: 2px; padding: 8px; color: var(--ink); }
+.tb .n { font-family: var(--display); font-size: 46px; line-height: .9; }
+.tb small { font-size: 11.5px; font-weight: 600; color: var(--ok); }
+.tb.busy { border-color: #7a4a24; background: linear-gradient(170deg, #33231a, var(--panel) 75%); }
+.tb.busy small { color: var(--ember-2); }
+.tb.ready { border-color: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); animation: glow 1.6s ease-in-out infinite; }
+.tb.ready small { color: var(--ok); }
+@keyframes glow { 50% { box-shadow: 0 0 0 7px var(--ok-soft); } }
+.tb .dot { position: absolute; top: 10px; right: 10px; min-width: 22px; height: 22px; border-radius: 99px; background: var(--ok); color: #04170d; font-size: 12px; font-weight: 800; display: grid; place-items: center; padding: 0 5px; }
+.tb .tot { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.llevar { width: 100%; margin-top: 12px; }
+@media (min-width: 560px) { .tables { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* ---------- Detalle de mesa y pedidos ---------- */
 .ped { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
-.ped .h { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-.ped ul { list-style: none; margin: 0; padding: 6px 14px 10px; }
-.ped li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; font-size: 14px; }
-.ped li small { display: block; color: var(--mute); font-size: 12px; }
-.ped .a { display: flex; gap: 8px; padding: 0 14px 14px; flex-wrap: wrap; }
-@media (max-width: 420px) { .tables { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ped .h { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.ped .h b { font-size: 15px; }
+.ped ul { list-style: none; margin: 0; padding: 8px 14px; }
+.ped li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; font-size: 14.5px; }
+.ped li small { display: block; color: var(--warn); font-size: 12px; font-weight: 600; }
+.ped .a { display: flex; gap: 8px; padding: 0 14px 14px; }
+.ped .a .btn { flex: 1; }
+.ped.listo { border-color: var(--ok); }
+.ped.listo .h { background: var(--ok-soft); }
+.stackp { display: grid; gap: 12px; }
+/* ---------- Tomar pedido ---------- */
+.ordbar { position: sticky; top: 61px; z-index: 20; background: var(--bg); margin: 0 -14px; padding: 10px 14px; display: grid; gap: 10px; border-bottom: 1px solid var(--line); }
+.ordbar .row { flex-wrap: nowrap; }
+.ordbar h2 { font-size: 26px; flex: 1; }
+.prod { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 2px; border-bottom: 1px solid var(--line); }
+.prod .nm { font-weight: 700; font-size: 15.5px; }
+.prod .ds { font-size: 12.5px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prod .pr { font-weight: 700; color: var(--ember-2); font-size: 14px; font-variant-numeric: tabular-nums; }
+.prod.off { opacity: .4; pointer-events: none; }
+.add { width: 48px; height: 48px; border-radius: 14px; border: 0; background: var(--ember); color: var(--ember-ink); display: grid; place-items: center; }
+.step2 { display: inline-flex; align-items: center; border-radius: 14px; background: var(--ember); color: var(--ember-ink); height: 48px; }
+.step2 button { width: 44px; height: 48px; border: 0; background: none; color: inherit; display: grid; place-items: center; }
+.step2 b { min-width: 26px; text-align: center; font-size: 17px; font-variant-numeric: tabular-nums; }
+.sendbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 26; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: rgba(24,21,18,.97); border-top: 1px solid var(--line); }
+.sendbar .btn { width: 100%; max-width: 692px; margin: 0 auto; display: flex; justify-content: space-between; min-height: 58px; font-size: 16px; border-radius: 16px; }
+.chipsn { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chipsn button { border: 1px solid var(--line); background: var(--bg); border-radius: 99px; padding: 6px 11px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+.chipsn button.on { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+.sline { padding: 12px 0; border-bottom: 1px dashed var(--line); }
+.sline .t { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; }
+.sline .x { font-size: 12.5px; color: var(--mute); }
+.sline .c { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 </style>
 </head>
 <body>
-<div id="shell"></div>
-<main class="page">
-  <!-- Vista 1: mesas -->
+<header class="appbar">
+  <img src="/static/img/logo.png" alt="">
+  <div class="who"><b id="yo-n">Mesero</b><span id="yo-s"><span class="live" id="live">En línea</span></span></div>
+  <button class="btn icon-btn" id="snd" aria-label="Sonido"></button>
+  <button class="btn icon-btn" id="mnu" aria-label="Menú"></button>
+</header>
+
+<main class="wrap">
+  <!-- Mesas -->
   <section id="v-mesas">
-    <div class="page-head"><div><h1>Mesas</h1><p>Toca una mesa para tomar o ver su pedido.</p></div>
-      <button class="btn" id="llevar"></button></div>
-    <div class="sum"><div><span>Libres</span><b id="s-lib">–</b></div><div><span>Ocupadas</span><b id="s-ocu">–</b></div><div><span>Listos para servir</span><b id="s-lis" style="color:var(--ok)">–</b></div></div>
+    <div class="title"><div><h1>Mesas</h1><p id="resumen"></p></div></div>
+    <div class="legend"><span style="--c:var(--panel-3)">Libre</span><span style="--c:#7a4a24">Ocupada</span><span style="--c:var(--ok)">Pedido listo</span></div>
     <div class="tables" id="tables"><div class="loading" style="grid-column:1/-1"><div class="spinner"></div></div></div>
+    <button class="btn btn-lg llevar" id="llevar"></button>
   </section>
 
-  <!-- Vista 2: detalle de mesa -->
+  <!-- Detalle de una mesa -->
   <section id="v-mesa" hidden>
-    <button class="btn btn-ghost back" data-volver></button>
-    <div class="page-head"><div><h1 id="m-tit"></h1><p id="m-sub"></p></div><button class="btn btn-primary btn-lg" id="m-agregar"></button></div>
-    <div class="list" id="m-peds"></div>
+    <div class="title"><div><h1 id="m-tit"></h1><p id="m-sub"></p></div><button class="btn btn-ghost" data-volver></button></div>
+    <div class="stackp" id="m-peds"></div>
+    <button class="btn btn-primary btn-lg btn-block" id="m-agregar" style="margin-top:14px"></button>
   </section>
 
-  <!-- Vista 3: tomar pedido -->
+  <!-- Tomar pedido -->
   <section id="v-tomar" hidden>
-    <button class="btn btn-ghost back" data-volver></button>
-    <div class="page-head" style="margin-bottom:4px"><div><h1 id="t-tit"></h1><p id="t-sub"></p></div></div>
-    <div class="sticky-tools">
-      <div class="input-icon"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input class="input" id="q" type="search" placeholder="Buscar en el menú" autocomplete="off"></div>
+    <div class="ordbar">
+      <div class="row"><button class="btn icon-btn" data-volver aria-label="Volver"></button><h2 id="t-tit"></h2><button class="btn icon-btn" id="t-bus" aria-label="Buscar"></button></div>
+      <input class="input" id="q" type="search" placeholder="Buscar producto…" autocomplete="off" hidden>
       <div class="chips" id="cats"></div>
     </div>
-    <div class="list" id="prods"></div>
+    <div id="prods"></div>
+  </section>
+
+  <!-- Listos para servir -->
+  <section id="v-listos" hidden>
+    <div class="title"><div><h1>Listos</h1><p>Pedidos que cocina terminó. Llévalos y márcalos como servidos.</p></div></div>
+    <div class="stackp" id="listos"></div>
+  </section>
+
+  <!-- Mis pedidos -->
+  <section id="v-mios" hidden>
+    <div class="title"><div><h1>Mis pedidos</h1><p>Lo que tomaste hoy y sigue en curso.</p></div></div>
+    <div class="stackp" id="mios"></div>
   </section>
 </main>
-<button class="cartbar" id="cartbar" hidden><span id="cb-txt"></span><span class="btn">Ver pedido</span></button>
+
+<nav class="tabs" id="tabs">
+  <button data-v="mesas" class="on"><span id="ti-mesas"></span>Mesas</button>
+  <button data-v="listos"><span id="ti-listos"></span>Listos<span class="count" id="n-listos" hidden>0</span></button>
+  <button data-v="mios"><span id="ti-mios"></span>Mis pedidos</button>
+</nav>
+<div class="sendbar" id="sendbar" hidden><button class="btn btn-primary" id="ver-ped"><span id="sb-l"></span><span id="sb-r"></span></button></div>
 
 <script src="/static/js/tito.js"></script>
 <script>
 {
-  const { $, $$, esc, money, icon, api, toast, fallo, modal, carrito, foto, pad, hace, badgeEstado } = T;
-  let menu, mesas = [], cat, query = '', mesaSel = null, tipoSel = 'mesa', editando = null, hoja = null;
-  const cart = carrito(pintarCarrito);
+  const { $, $$, esc, money, icon, api, toast, fallo, modal, confirmar, carrito, pad, hace, badgeEstado } = T;
+  const NOTAS = ['Sin cebolla', 'Sin tomate', 'Sin salsa', 'Salsa aparte', 'Término medio', 'Tres cuartos', 'Bien cocido', 'Para llevar'];
+  const CON_NOTAS = ['hamburguesas', 'especialidades', 'asados', 'antojitos', 'alitas'];
+  let yo, menu, mesas = [], activos = [], cat, query = '', vista = 'mesas';
+  let mesaSel = null, tipoSel = 'mesa', editando = null, listosVistos = null;
+  let sonido = (() => { try { return localStorage.getItem('tito_mesero_sonido') !== '0'; } catch (e) { return true; } })();
+  const cart = carrito(pintarPedido);
 
-  $('#llevar').innerHTML = icon('bag', 'i-sm') + 'Pedido para llevar';
-  $$('[data-volver]').forEach(b => { b.innerHTML = icon('back') + 'Volver'; b.onclick = volver; });
+  // Íconos
+  $('#ti-mesas').innerHTML = icon('table'); $('#ti-listos').innerHTML = icon('tray'); $('#ti-mios').innerHTML = icon('note');
+  $('#llevar').innerHTML = icon('bag') + 'Nuevo pedido para llevar';
+  $('#t-bus').innerHTML = icon('search'); $('#mnu').innerHTML = icon('menu');
+  $$('[data-volver]').forEach(b => { b.innerHTML = icon('back') + (b.classList.contains('icon-btn') ? '' : 'Mesas'); b.onclick = volver; });
+  const pintarSonido = () => { $('#snd').innerHTML = icon(sonido ? 'bell' : 'bellOff'); $('#snd').classList.toggle('btn-primary', sonido); };
+  $('#snd').onclick = () => { sonido = !sonido; try { localStorage.setItem('tito_mesero_sonido', sonido ? '1' : '0'); } catch (e) { } pintarSonido(); if (sonido) T.beep(1); };
+  pintarSonido();
 
-  function ver(v) { ['mesas', 'mesa', 'tomar'].forEach(x => $('#v-' + x).hidden = x !== v); $('#cartbar').hidden = v !== 'tomar' || !cart.lineas.length; scrollTo(0, 0); }
+  /* ---------- Navegación ---------- */
+  function ver(v) {
+    vista = v;
+    ['mesas', 'mesa', 'tomar', 'listos', 'mios'].forEach(x => $('#v-' + x).hidden = x !== v);
+    const enTomar = v === 'tomar';
+    $('#tabs').hidden = enTomar; $('#sendbar').hidden = !enTomar;
+    $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === (v === 'mesa' ? 'mesas' : v)));
+    scrollTo(0, 0);
+    pintarTodo();
+  }
+  $('#tabs').onclick = e => { const b = e.target.closest('[data-v]'); if (b) ver(b.dataset.v); };
   async function volver() {
-    if (!$('#v-tomar').hidden && cart.lineas.length && !(await T.confirmar('Salir sin enviar', 'Los productos que agregaste no se enviaron a cocina.', { ok: 'Salir', peligro: true }))) return;
-    cart.lineas = []; editando = null;
-    if (!$('#v-tomar').hidden && tipoSel === 'mesa' && mesaInfo()?.ocupada) return abrirMesa(mesaSel);
-    ver('mesas'); cargar();
+    if (vista === 'tomar' && cart.lineas.length && !(await confirmar('Salir sin enviar', 'Los productos que agregaste no se enviaron a cocina.', { ok: 'Salir', peligro: true }))) return;
+    if (vista === 'tomar') { cart.lineas = []; editando = null; }
+    if (vista === 'tomar' && tipoSel === 'mesa' && mesaInfo()?.ocupada) return ver('mesa');
+    ver('mesas');
   }
   const mesaInfo = () => mesas.find(m => m.numero === mesaSel);
 
-  /* ---------- Mesas ---------- */
+  /* ---------- Menú del usuario ---------- */
+  $('#mnu').onclick = () => {
+    const d = modal({
+      titulo: esc(yo.nombre),
+      cuerpo: `<p class="muted">${esc(yo.rol_nombre)}</p>
+        ${yo.rol !== 'mesero' ? `<a class="btn btn-lg" href="/panel">${icon('menu')}Panel de inicio</a>` : ''}
+        <button class="btn btn-lg" id="u-cl">${icon('key')}Cambiar contraseña</button>
+        <button class="btn btn-lg btn-danger" id="u-out">${icon('logout')}Cerrar sesión</button>`,
+    });
+    $('#u-cl', d).onclick = () => { d.close(); T.cambiarClave(); };
+    $('#u-out', d).onclick = async () => { await api('/api/logout', { method: 'POST', body: {} }).catch(() => { }); location.href = '/login'; };
+  };
+
+  /* ---------- Datos en vivo ---------- */
   async function cargar() {
-    mesas = await api('/api/mesas');
-    $('#s-lib').textContent = mesas.filter(m => !m.ocupada).length;
-    $('#s-ocu').textContent = mesas.filter(m => m.ocupada).length;
-    $('#s-lis').textContent = mesas.reduce((a, m) => a + m.listos, 0);
-    $('#tables').innerHTML = mesas.map(m => `<button class="tb ${m.ocupada ? 'busy' : ''} ${m.listos ? 'ready' : ''}" data-m="${m.numero}">
-      <span class="n">${m.numero}</span><span class="st">${m.ocupada ? 'Ocupada · ' + hace(m.desde) : 'Libre'}</span>
-      <span class="flags">${m.listos ? `<span class="badge b-listo">${m.listos} listo${m.listos > 1 ? 's' : ''}</span>` : ''}${m.pendientes ? `<span class="badge b-preparando">${m.pendientes} en cocina</span>` : ''}</span>
-      ${m.ocupada ? `<span class="tot">${money(m.total)}</span>` : ''}</button>`).join('');
-    if (!$('#v-mesa').hidden) pintarMesa();
+    [mesas, activos] = await Promise.all([api('/api/mesas'), api('/api/pedidos?vista=activos')]);
+    const listos = activos.filter(p => p.estado === 'listo' && p.tipo !== 'delivery');
+    if (listosVistos) {
+      const nuevos = listos.filter(p => !listosVistos.has(p.id));
+      if (nuevos.length) {
+        if (sonido) T.beep(3, 784);
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        toast(`¡Listo para servir! ${nuevos.map(p => T.etiquetaPedido(p)).join(', ')}`, 'ok', 5000);
+      }
+    }
+    listosVistos = new Set(listos.map(p => p.id));
+    $('#n-listos').hidden = !listos.length; $('#n-listos').textContent = listos.length;
+    pintarTodo();
   }
-  $('#tables').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; const n = +b.dataset.m; const m = mesas.find(x => x.numero === n); m.ocupada ? abrirMesa(n) : tomar('mesa', n); };
+  function pintarTodo() {
+    if (!menu) return;
+    if (vista === 'mesas') pintarMesas();
+    if (vista === 'mesa') pintarMesa();
+    if (vista === 'listos') pintarListos();
+    if (vista === 'mios') pintarMios();
+  }
+
+  /* ---------- Mesas ---------- */
+  function pintarMesas() {
+    const ocu = mesas.filter(m => m.ocupada).length;
+    $('#resumen').textContent = `${mesas.length - ocu} libres · ${ocu} ocupadas`;
+    $('#tables').innerHTML = mesas.map(m => `<button class="tb ${m.ocupada ? 'busy' : ''} ${m.listos ? 'ready' : ''}" data-m="${m.numero}">
+      ${m.listos ? `<span class="dot">${m.listos}</span>` : ''}<span class="n">${m.numero}</span>
+      <small>${m.listos ? 'Listo para servir' : m.ocupada ? (m.pendientes ? 'En cocina' : 'Comiendo') : 'Libre'}</small>
+      ${m.ocupada ? `<span class="tot">${money(m.total)} · ${hace(m.desde).replace('hace ', '')}</span>` : ''}</button>`).join('');
+  }
+  $('#tables').onclick = e => {
+    const b = e.target.closest('[data-m]'); if (!b) return;
+    mesaSel = +b.dataset.m; tipoSel = 'mesa';
+    mesaInfo().ocupada ? ver('mesa') : tomar('mesa', mesaSel);
+  };
   $('#llevar').onclick = () => tomar('llevar', null);
 
-  function abrirMesa(n) { mesaSel = n; tipoSel = 'mesa'; pintarMesa(); ver('mesa'); }
+  /* ---------- Una mesa ---------- */
+  const tarjetaPedido = (p, acciones = true) => `<div class="ped ${p.estado}"><div class="h"><b>${p.tipo === 'mesa' ? 'Mesa ' + p.mesa : esc(T.etiquetaPedido(p))} · #${pad(p.numero)}</b>${badgeEstado(p.estado)}</div>
+      <ul>${p.items.map(it => `<li><span>${it.cantidad} × ${esc(it.nombre)}${it.sabores || it.nota ? `<small>${esc([it.sabores, it.nota].filter(Boolean).join(' · '))}</small>` : ''}</span><span class="num">${money(it.precio * it.cantidad)}</span></li>`).join('')}</ul>
+      ${acciones ? `<div class="a">${p.estado === 'listo' ? `<button class="btn btn-ok btn-lg" data-ent="${p.id}">${icon('tray')}Servido</button>` : ''}${p.estado === 'nuevo' ? `<button class="btn btn-lg" data-edit="${p.id}">${icon('edit')}Editar</button>` : ''}${p.estado === 'preparando' ? `<span class="small muted" style="padding:6px 0">En cocina desde ${T.hora(p.preparando_en || p.creado)}</span>` : ''}</div>` : ''}</div>`;
   function pintarMesa() {
     const m = mesaInfo(); if (!m) return;
     $('#m-tit').textContent = 'Mesa ' + m.numero;
     $('#m-sub').textContent = m.ocupada ? `Cuenta ${money(m.total)} · abierta ${hace(m.desde)}` : 'Libre';
-    $('#m-agregar').innerHTML = icon('plus') + (m.ocupada ? 'Agregar pedido' : 'Tomar pedido');
-    $('#m-peds').innerHTML = m.pedidos.length ? m.pedidos.map(p => `<div class="ped"><div class="h"><b>Pedido #${pad(p.numero)} · ${T.hora(p.creado)}</b>${badgeEstado(p.estado)}</div>
-      <ul>${p.items.map(it => `<li><span>${it.cantidad} × ${esc(it.nombre)}${it.sabores || it.nota ? `<small>${esc([it.sabores, it.nota].filter(Boolean).join(' · '))}</small>` : ''}</span><span class="num">${money(it.precio * it.cantidad)}</span></li>`).join('')}</ul>
-      <div class="a">${p.estado === 'listo' ? `<button class="btn btn-ok" data-ent="${p.id}">${icon('tray', 'i-sm')}Servido en mesa</button>` : ''}${p.estado === 'nuevo' ? `<button class="btn" data-edit="${p.id}">${icon('edit', 'i-sm')}Editar</button>` : ''}</div></div>`).join('')
-      : `<div class="empty card">${icon('table')}<strong>Mesa libre</strong></div>`;
+    $('#m-agregar').innerHTML = icon('plus') + (m.ocupada ? 'Agregar más productos' : 'Tomar pedido');
+    $('#m-peds').innerHTML = m.pedidos.length ? m.pedidos.map(p => tarjetaPedido(p)).join('') : `<div class="empty card">${icon('table')}<strong>Mesa libre</strong></div>`;
   }
   $('#m-agregar').onclick = () => tomar('mesa', mesaSel);
-  $('#m-peds').onclick = async e => {
+  document.body.addEventListener('click', async e => {
     const ent = e.target.closest('[data-ent]'), ed = e.target.closest('[data-edit]');
     try {
-      if (ent) { await api('/api/pedidos/' + ent.dataset.ent, { method: 'PATCH', body: { estado: 'entregado' } }); toast('Marcado como servido'); await cargar(); }
+      if (ent) { ent.disabled = true; await api('/api/pedidos/' + ent.dataset.ent, { method: 'PATCH', body: { estado: 'entregado' } }); toast('Marcado como servido'); await cargar(); }
       if (ed) {
-        const p = mesaInfo().pedidos.find(x => x.id === +ed.dataset.edit);
+        const p = activos.find(x => x.id === +ed.dataset.edit) || mesaInfo()?.pedidos.find(x => x.id === +ed.dataset.edit);
         editando = p.id;
-        cart.lineas = p.items.map(it => ({ producto_id: it.producto_id, nombre: it.nombre, precio: it.precio, variante: it.variante || '', cantidad: it.cantidad, sabores: it.sabores ? it.sabores.split(', ') : [], nota: it.nota }));
-        tomar('mesa', mesaSel, true);
+        cart.lineas = p.items.map(it => ({ producto_id: it.producto_id, nombre: it.nombre, precio: it.precio, variante: it.variante || '', cantidad: it.cantidad, sabores: it.sabores ? it.sabores.split(', ') : [], nota: it.nota, categoria: menu.productos.find(x => x.id === it.producto_id)?.categoria }));
+        tomar(p.tipo, p.mesa, true);
       }
     } catch (er) { fallo(er); }
-  };
+  });
 
   /* ---------- Tomar pedido ---------- */
   function tomar(tipo, n, conservar = false) {
     tipoSel = tipo; mesaSel = n;
     if (!conservar) { cart.lineas = []; editando = null; }
-    $('#t-tit').textContent = tipo === 'mesa' ? 'Mesa ' + n : 'Para llevar';
-    $('#t-sub').textContent = editando ? 'Editando un pedido que aún no empieza en cocina' : 'Agrega productos y envíalos a cocina';
-    query = ''; $('#q').value = ''; pintarCats(); pintarProds(); pintarCarrito(); ver('tomar');
+    $('#t-tit').textContent = (tipo === 'mesa' ? 'Mesa ' + n : 'Para llevar') + (editando ? ' · editar' : '');
+    query = ''; $('#q').value = ''; $('#q').hidden = true;
+    pintarCats(); ver('tomar'); pintarPedido();
   }
-  function pintarCats() { $('#cats').innerHTML = menu.categorias.map(c => `<button class="chip ${c.id === cat && !query ? 'on' : ''}" data-c="${c.id}">${esc(c.nombre)}</button>`).join(''); }
+  $('#t-bus').onclick = () => { $('#q').hidden = !$('#q').hidden; if (!$('#q').hidden) $('#q').focus(); else { query = ''; $('#q').value = ''; pintarCats(); pintarProds(); } };
+  function pintarCats() { $('#cats').innerHTML = menu.categorias.filter(c => menu.productos.some(p => p.categoria === c.id)).map(c => `<button class="chip ${c.id === cat && !query ? 'on' : ''}" data-c="${c.id}">${esc(c.nombre)}</button>`).join(''); }
+  $('#cats').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; cat = b.dataset.c; query = ''; $('#q').value = ''; pintarCats(); pintarProds(); };
+  $('#q').oninput = e => { query = e.target.value; pintarCats(); pintarProds(); };
   function pintarProds() {
     const qq = query.toLowerCase().trim();
     const list = menu.productos.filter(p => qq ? (p.nombre + ' ' + p.descripcion).toLowerCase().includes(qq) : p.categoria === cat);
-    $('#prods').innerHTML = list.map(p => { const n = cart.cuantos(p.id); return `<button class="item ${p.disponible ? '' : 'off'}" data-p="${p.id}">
-      <span class="ph">${foto(p)}</span><span><span class="nm">${esc(p.nombre)}</span>${p.disponible ? '' : ' <span class="badge b-bad plain">Agotado</span>'}<span class="ds">${esc(p.descripcion)}</span><span class="pr">${T.precioTexto(p)}</span>${menu.promo_alitas_hoy && p.piezas_promo ? ` <span class="badge b-ember plain">Hoy ${p.piezas_promo}</span>` : ''}</span>
-      <span class="add">${icon('plus')}${n ? `<em>${n}</em>` : ''}</span></button>`; }).join('') || `<div class="empty">${icon('search')}<strong>Sin resultados</strong></div>`;
+    const nota = menu.categorias.find(c => c.id === cat)?.nota;
+    $('#prods').innerHTML = (nota && !qq ? `<p class="small muted" style="padding:10px 2px 0">${esc(nota)}</p>` : '') + (list.map(p => {
+      const n = cart.cuantos(p.id), simple = !p.variantes?.length && !p.sabores_max;
+      const promo = menu.promo_alitas_hoy && p.piezas_promo ? ` <span class="badge b-ember plain">Hoy ${p.piezas_promo}</span>` : '';
+      return `<div class="prod ${p.disponible ? '' : 'off'}" data-p="${p.id}">
+        <div><div class="nm">${esc(p.nombre)}${p.disponible ? '' : ' <span class="badge b-bad plain">Agotado</span>'}${promo}</div>${p.descripcion ? `<div class="ds">${esc(p.descripcion)}</div>` : ''}<div class="pr">${T.precioTexto(p)}</div></div>
+        ${n ? `<div class="step2"><button data-menos aria-label="Quitar uno">${icon('minus')}</button><b>${n}</b><button data-mas aria-label="Agregar uno">${icon('plus')}</button></div>`
+          : `<button class="add" data-mas aria-label="Agregar">${icon('plus')}</button>`}</div>`;
+    }).join('') || `<div class="empty">${icon('search')}<strong>Sin resultados</strong></div>`);
   }
-  $('#cats').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; cat = b.dataset.c; query = ''; $('#q').value = ''; pintarCats(); pintarProds(); };
-  $('#q').oninput = e => { query = e.target.value; pintarCats(); pintarProds(); };
   $('#prods').onclick = async e => {
-    const b = e.target.closest('[data-p]'); if (!b) return;
-    const p = menu.productos.find(x => x.id === +b.dataset.p);
+    const row = e.target.closest('[data-p]'); if (!row) return;
+    const p = menu.productos.find(x => x.id === +row.dataset.p);
+    if (e.target.closest('[data-menos]')) {
+      const i = cart.lineas.map(l => l.producto_id).lastIndexOf(p.id);
+      if (i >= 0) cart.mover(i, -1);
+      return;
+    }
+    if (!e.target.closest('[data-mas]')) return;
     const sel = await T.elegir(p, menu); if (!sel) return;
-    cart.agregar(p, sel); toast('+1 ' + sel.nombre, 'ok', 1200);
+    cart.agregar(p, sel);
+    if (navigator.vibrate) navigator.vibrate(15);
   };
-  function pintarCarrito() {
+  function pintarPedido() {
     if (!menu) return;
-    $('#cartbar').hidden = $('#v-tomar').hidden || !cart.lineas.length;
-    $('#cb-txt').textContent = `${cart.unidades()} producto${cart.unidades() === 1 ? '' : 's'} · ${money(cart.total())}`;
-    if (!$('#v-tomar').hidden) pintarProds();
-    if (hoja?.open) $('#h-lines', hoja).innerHTML = cart.lineas.length ? cart.html() : '<p class="muted">Sin productos.</p>', $('#h-tot', hoja).textContent = money(cart.total()), $('#h-ok', hoja).disabled = !cart.lineas.length;
+    $('#sb-l').textContent = cart.lineas.length ? `Ver pedido · ${cart.unidades()} producto${cart.unidades() === 1 ? '' : 's'}` : 'Agrega productos';
+    $('#sb-r').textContent = money(cart.total());
+    $('#ver-ped').disabled = !cart.lineas.length;
+    if (vista === 'tomar') pintarProds();
+    if (hoja?.open) pintarHoja();
   }
-  $('#cartbar').onclick = () => {
+
+  /* ---------- Revisión y envío ---------- */
+  let hoja = null;
+  function pintarHoja() {
+    $('#h-lines', hoja).innerHTML = cart.lineas.map((l, i) => {
+      const notas = (l.nota || '').split(', ').filter(Boolean);
+      return `<div class="sline"><div class="t"><span>${l.cantidad} × ${esc(l.nombre)}</span><span class="num">${money(l.precio * l.cantidad)}</span></div>
+        ${l.sabores?.length ? `<div class="x">${esc(l.sabores.join(', '))}</div>` : ''}
+        ${CON_NOTAS.includes(l.categoria) ? `<div class="chipsn">${NOTAS.map(n => `<button data-n="${esc(n)}" data-i="${i}" class="${notas.includes(n) ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''}
+        <div class="c"><div class="stepper"><button data-c="-" data-i="${i}" aria-label="Quitar uno">${icon('minus', 'i-sm')}</button><b>${l.cantidad}</b><button data-c="+" data-i="${i}" aria-label="Agregar uno">${icon('plus', 'i-sm')}</button></div>
+          <button class="btn btn-ghost btn-sm" data-c="nota" data-i="${i}">${icon('note', 'i-sm')}Otra nota</button>
+          <button class="btn btn-ghost btn-sm icon-btn" data-c="x" data-i="${i}" style="margin-inline-start:auto" aria-label="Quitar">${icon('trash', 'i-sm')}</button></div></div>`;
+    }).join('') || '<p class="muted">Sin productos.</p>';
+    $('#h-tot', hoja).textContent = money(cart.total());
+    $('#h-ok', hoja).disabled = !cart.lineas.length;
+  }
+  $('#ver-ped').onclick = () => {
     hoja = modal({
-      titulo: (tipoSel === 'mesa' ? 'Mesa ' + mesaSel : 'Para llevar') + ' · pedido',
+      titulo: (tipoSel === 'mesa' ? 'Mesa ' + mesaSel : 'Para llevar') + (editando ? ' · editar pedido' : ''),
       cuerpo: `${tipoSel === 'llevar' ? '<div class="grid-2"><input class="input" id="h-nom" placeholder="Nombre del cliente" maxlength="80"><input class="input" id="h-tel" placeholder="Teléfono" maxlength="30" inputmode="tel"></div>' : ''}
-        <div id="h-lines"></div><textarea class="textarea" id="h-nota" placeholder="Nota general para cocina (opcional)" maxlength="300"></textarea>
+        <div id="h-lines"></div>
+        ${editando ? '' : '<textarea class="textarea" id="h-nota" placeholder="Nota general para cocina (opcional)" maxlength="300" style="min-height:60px"></textarea>'}
         <div class="totals"><div class="grand"><span>Total</span><span id="h-tot"></span></div></div>`,
       pie: `<button class="btn" data-x>Seguir agregando</button><button class="btn btn-primary btn-lg" id="h-ok">${icon('chef')}${editando ? 'Guardar cambios' : 'Enviar a cocina'}</button>`,
     });
-    $('#h-lines', hoja).onclick = e => cart.manejar(e);
-    pintarCarrito();
+    $('#h-lines', hoja).onclick = async e => {
+      const n = e.target.closest('[data-n]');
+      if (n) {
+        const l = cart.lineas[+n.dataset.i], notas = (l.nota || '').split(', ').filter(Boolean);
+        l.nota = (notas.includes(n.dataset.n) ? notas.filter(x => x !== n.dataset.n) : [...notas, n.dataset.n]).join(', ');
+        return pintarPedido();
+      }
+      await cart.manejar(e);
+    };
+    pintarHoja();
     $('#h-ok', hoja).onclick = async () => {
       $('#h-ok', hoja).disabled = true;
       try {
         if (editando) await api(`/api/pedidos/${editando}/items`, { method: 'PUT', body: { items: cart.paraEnviar() } });
-        else await api('/api/pedidos', { method: 'POST', body: { tipo: tipoSel, mesa: mesaSel, items: cart.paraEnviar(), notas: $('#h-nota', hoja).value, cliente: { nombre: $('#h-nom', hoja)?.value || '', telefono: $('#h-tel', hoja)?.value || '' } } });
-        toast(editando ? 'Pedido actualizado' : 'Pedido enviado a cocina');
+        else await api('/api/pedidos', { method: 'POST', body: { tipo: tipoSel, mesa: mesaSel, items: cart.paraEnviar(), notas: $('#h-nota', hoja)?.value || '', cliente: { nombre: $('#h-nom', hoja)?.value || '', telefono: $('#h-tel', hoja)?.value || '' } } });
+        toast(editando ? 'Pedido actualizado' : 'Enviado a cocina');
+        if (navigator.vibrate) navigator.vibrate(60);
         hoja.close(); cart.lineas = []; editando = null;
         await cargar();
-        tipoSel === 'mesa' ? abrirMesa(mesaSel) : ver('mesas');
+        tipoSel === 'mesa' ? ver('mesa') : ver('mios');
       } catch (er) { fallo(er); $('#h-ok', hoja).disabled = false; }
     };
   };
 
+  /* ---------- Listos y mis pedidos ---------- */
+  function pintarListos() {
+    const ls = activos.filter(p => p.estado === 'listo' && p.tipo !== 'delivery');
+    $('#listos').innerHTML = ls.length ? ls.map(p => tarjetaPedido(p)).join('') : `<div class="empty card">${icon('tray')}<strong>Nada por servir</strong><span>Cuando cocina termine un pedido, aparecerá aquí con un aviso.</span></div>`;
+  }
+  function pintarMios() {
+    const ms = activos.filter(p => p.usuario_id === yo.id);
+    $('#mios').innerHTML = ms.length ? ms.map(p => tarjetaPedido(p)).join('') : `<div class="empty card">${icon('note')}<strong>Sin pedidos en curso</strong><span>Los pedidos que tomes aparecerán aquí hasta que se sirvan.</span></div>`;
+  }
+
+  /* ---------- Inicio ---------- */
   (async () => {
     try {
-      await T.shell();
+      yo = await api('/api/yo');
+      if (!['admin', 'cajero', 'mesero'].includes(yo.rol)) { location.href = yo.inicio; return; }
+      $('#yo-n').textContent = 'Hola, ' + yo.nombre.split(' ')[0];
       menu = await api('/api/menu');
-      cat = menu.categorias[0].id;
-      T.cada(5000, cargar);
+      cat = menu.categorias.find(c => menu.productos.some(p => p.categoria === c.id))?.id;
+      T.cada(4000, cargar);
     } catch (e) { fallo(e); }
   })();
 }

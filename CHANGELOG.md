@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 2.3.0 · Diciembre 2026
+
+- **Módulos separados**: el administrador y el cajero entran a un **panel de inicio** con una tarjeta por módulo (Caja, Mesero, Cocina, Inventario, Reportes, Administración) y datos en vivo. Cada módulo se abre como pantalla propia, sin las pestañas de los demás; el botón ← vuelve al panel. Cada tarjeta permite copiar el enlace para abrirlo en otro dispositivo.
+- **App del mesero** rediseñada para el celular, distinta de caja: barra propia, pestañas abajo (*Mesas*, *Listos*, *Mis pedidos*), productos con **+ / −** en la lista, **notas rápidas** de cocina (sin cebolla, término medio, salsa aparte…) y **aviso con sonido y vibración** cuando un pedido está listo para servir.
+
 ## 2.2.0 · Diciembre 2026
 
 - **Seguimiento del pedido** en su propia página (`/seguimiento/...`): se actualiza sola cada 5 segundos, muestra la hora de cada paso (recibido, preparando, listo o en camino, entregado), suena cuando cambia y se puede copiar o compartir el enlace.

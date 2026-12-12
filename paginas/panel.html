@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12100e">
+<link rel="icon" href="/static/img/icono.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/css/tito.css">
+<title>Panel · Tito Restaurant</title>
+<style>
+.page { max-width: 1180px; }
+.hello { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; margin: 10px 0 20px; }
+.hello h1 { font-size: clamp(34px, 4.6vw, 52px); }
+.hello p { color: var(--mute); margin-top: 4px; }
+.mods { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-top: 18px; }
+.mod { position: relative; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; align-items: start; padding: 20px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); text-decoration: none; color: var(--ink); transition: border-color .15s, transform .1s; }
+.mod:hover { border-color: var(--ember); }
+.mod:active { transform: scale(.99); }
+.mod .ic { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; background: var(--ember-soft); color: var(--ember-2); }
+.mod .ic .i { width: 32px; height: 32px; }
+.mod h2 { font-size: 30px; }
+.mod p { color: var(--mute); font-size: 14px; margin-top: 4px; }
+.mod .info { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+.mod .copy { position: absolute; top: 14px; right: 14px; }
+.mod > span:nth-child(2) { padding-right: 30px; }
+.mod.main { background: linear-gradient(150deg, #3a2414, var(--panel) 70%); border-color: #6a4426; }
+.hint { margin-top: 22px; padding: 16px 18px; border-radius: 16px; background: var(--panel); border: 1px dashed var(--line); color: var(--ink-2); font-size: 14px; display: flex; gap: 12px; align-items: start; }
+.hint .i { color: var(--ember-2); flex: none; margin-top: 2px; }
+</style>
+</head>
+<body>
+<div id="shell"></div>
+<main class="page">
+  <div class="hello"><div><h1 id="saludo">Hola</h1><p id="fecha"></p></div><a class="btn" href="/menu" target="_blank" rel="noopener" id="vermenu"></a></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="mods" id="mods"></div>
+  <div class="hint" id="hint"></div>
+</main>
+
+<script src="/static/js/tito.js"></script>
+<script>
+{
+  const { $, esc, money, icon, api, toast } = T;
+  let yo, datos = {};
+  $('#vermenu').innerHTML = icon('eye', 'i-sm') + 'Ver menú de clientes';
+  $('#hint').innerHTML = icon('alert') + `<span>Cada módulo funciona por separado. Ábrelo en el equipo donde se usa: <b>Cocina</b> en la tablet de cocina, <b>Mesero</b> en el celular de cada mesero y <b>Caja</b> en la computadora del mostrador. Con el botón de copiar tienes el enlace para abrirlo en otro dispositivo de la misma red.</span>`;
+
+  function pintar() {
+    const mods = T.MODULOS.filter(m => m.roles.includes(yo.rol));
+    const info = {
+      '/caja': [datos.porCobrar != null && `<span class="badge ${datos.porCobrar ? 'b-ember' : ''} plain">${datos.porCobrar} por cobrar</span>`, datos.web && `<span class="badge b-nuevo plain">${datos.web} de la web/QR</span>`],
+      '/mesero': [datos.mesas != null && `<span class="badge plain">${datos.mesas} mesas ocupadas</span>`, datos.listos && `<span class="badge b-listo plain">${datos.listos} listos para servir</span>`],
+      '/cocina': [datos.cocina != null && `<span class="badge ${datos.cocina ? 'b-preparando' : ''} plain">${datos.cocina} en preparación</span>`],
+      '/inventario': [datos.bajos != null && `<span class="badge ${datos.bajos ? 'b-bad' : 'b-listo'} plain">${datos.bajos ? datos.bajos + ' bajo el mínimo' : 'Stock en orden'}</span>`],
+      '/reportes': [datos.ventas != null && `<span class="badge b-ember plain">${money(datos.ventas)} hoy</span>`],
+    };
+    $('#mods').innerHTML = mods.map((m, i) => `<a class="mod ${i === 0 ? 'main' : ''}" href="${m.href}">
+      <span class="ic">${icon(m.ico)}</span>
+      <span><h2>${m.txt}</h2><p>${m.desc}</p><span class="info">${(info[m.href] || []).filter(Boolean).join('')}</span></span>
+      <button class="btn btn-ghost btn-sm icon-btn copy" data-u="${m.href}" title="Copiar enlace para otro dispositivo" aria-label="Copiar enlace">${icon('note', 'i-sm')}</button></a>`).join('');
+  }
+  $('#mods').onclick = async e => {
+    const b = e.target.closest('[data-u]'); if (!b) return;
+    e.preventDefault();
+    const url = location.origin + b.dataset.u;
+    try { await navigator.clipboard.writeText(url); toast('Enlace copiado: ' + url, 'ok', 4000); } catch (er) { toast(url, 'ok', 6000); }
+  };
+
+  async function cargar() {
+    const [porCobrar, activos, mesas, rep, inv] = await Promise.all([
+      api('/api/pedidos?vista=por_cobrar'), api('/api/pedidos?vista=activos'), api('/api/mesas'),
+      api('/api/reportes').catch(() => null), api('/api/inventario').catch(() => null),
+    ]);
+    const cuentas = new Set(porCobrar.map(p => p.tipo === 'mesa' ? 'm' + p.mesa : 'p' + p.id));
+    datos = {
+      porCobrar: cuentas.size,
+      web: activos.filter(p => (p.fuente === 'web' || p.fuente === 'qr') && p.estado === 'nuevo').length,
+      mesas: mesas.filter(m => m.ocupada).length,
+      listos: activos.filter(p => p.estado === 'listo').length,
+      cocina: activos.filter(p => p.estado === 'nuevo' || p.estado === 'preparando').length,
+      bajos: inv ? inv.productos.filter(p => p.stock <= p.stock_minimo).length : null,
+      ventas: rep ? rep.resumen.total : null,
+    };
+    $('#kpis').innerHTML = `<div class="kpi hero"><span>Ventas de hoy</span><b class="num">${rep ? money(rep.resumen.total) : '—'}</b><small>${rep ? rep.resumen.ventas + ' cobros' : ''}</small></div>
+      <div class="kpi"><span>Pedidos en curso</span><b>${activos.length}</b></div>
+      <div class="kpi"><span>Mesas ocupadas</span><b>${datos.mesas} / ${mesas.length}</b></div>
+      <div class="kpi"><span>Cuentas por cobrar</span><b>${datos.porCobrar}</b></div>`;
+    pintar();
+  }
+
+  (async () => {
+    try {
+      yo = await T.shell();
+      const h = new Date().getHours();
+      $('#saludo').textContent = `${h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'}, ${yo.nombre.split(' ')[0]}`;
+      $('#fecha').textContent = T.fechaLarga(new Date()).replace(/^./, c => c.toUpperCase()) + ' · Elige el módulo que vas a usar.';
+      pintar();
+      T.cada(8000, cargar);
+    } catch (e) { T.fallo(e); }
+  })();
+}
+</script>
+</body>
+</html>

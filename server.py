@@ -376,6 +376,7 @@ def _cabeceras(resp):
 # --------------------------------------------------------------------------- #
 
 PAGINAS = {
+    "panel": ("panel.html", ("cajero",)),
     "caja": ("caja.html", ("cajero",)),
     "cocina": ("cocina.html", ("cajero", "cocina")),
     "mesero": ("mesero.html", ("cajero", "mesero")),
@@ -383,7 +384,7 @@ PAGINAS = {
     "reportes": ("reportes.html", ()),
     "admin": ("admin.html", ()),
 }
-INICIO_POR_ROL = {"admin": "/caja", "cajero": "/caja", "cocina": "/cocina", "mesero": "/mesero"}
+INICIO_POR_ROL = {"admin": "/panel", "cajero": "/panel", "cocina": "/cocina", "mesero": "/mesero"}
 
 
 def pagina(nombre):

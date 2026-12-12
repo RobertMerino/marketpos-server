@@ -276,30 +276,34 @@ const T = (() => {
   }
 
   /* ---------- Barra del personal ---------- */
-  const NAV = [
-    { href: '/caja', txt: 'Caja', ico: 'cash', roles: ['admin', 'cajero'] },
-    { href: '/mesero', txt: 'Mesas', ico: 'table', roles: ['admin', 'cajero', 'mesero'] },
-    { href: '/cocina', txt: 'Cocina', ico: 'chef', roles: ['admin', 'cajero', 'cocina'] },
-    { href: '/inventario', txt: 'Inventario', ico: 'box', roles: ['admin', 'cajero'] },
-    { href: '/reportes', txt: 'Reportes', ico: 'chart', roles: ['admin'] },
-    { href: '/admin', txt: 'Administración', ico: 'settings', roles: ['admin'] },
+  // Cada módulo es una pantalla separada; el panel de inicio los reúne.
+  const MODULOS = [
+    { href: '/caja', txt: 'Caja', ico: 'cash', roles: ['admin', 'cajero'], desc: 'Ventas, cobros, pedidos por cobrar y cierre del día.' },
+    { href: '/mesero', txt: 'Mesero', ico: 'table', roles: ['admin', 'cajero', 'mesero'], desc: 'App para el celular: mesas, toma de pedidos y platos listos.' },
+    { href: '/cocina', txt: 'Cocina', ico: 'chef', roles: ['admin', 'cajero', 'cocina'], desc: 'Pantalla de pedidos con tiempos y avisos.' },
+    { href: '/inventario', txt: 'Inventario', ico: 'box', roles: ['admin', 'cajero'], desc: 'Stock, entradas, mermas y conteos.' },
+    { href: '/reportes', txt: 'Reportes', ico: 'chart', roles: ['admin'], desc: 'Ventas por día, productos y métodos de pago.' },
+    { href: '/admin', txt: 'Administración', ico: 'settings', roles: ['admin'], desc: 'Menú y precios, personal, negocio, códigos QR.' },
   ];
   async function shell() {
     const yo = await api('/api/yo');
-    const host = $('#shell');
-    const nav = NAV.filter(n => n.roles.includes(yo.rol));
+    const mods = MODULOS.filter(n => n.roles.includes(yo.rol));
+    const actual = MODULOS.find(m => m.href === location.pathname);
     const ini = yo.nombre.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-    host.outerHTML = `<header class="topbar">
-      <a class="brand" href="${yo.inicio}">${logo()}<div><div class="brand-name">${esc(yo.negocio || 'Tito Restaurant').replace(/(\S+)$/, '<b>$1</b>')}</div><div class="brand-sub">Sistema MarketPOS</div></div></a>
-      ${nav.length > 1 ? `<nav class="topnav">${nav.map(n => `<a href="${n.href}" class="${location.pathname === n.href ? 'on' : ''}">${icon(n.ico, 'i-sm')}${n.txt}</a>`).join('')}</nav>` : '<span class="grow"></span>'}
+    const panel = mods.length > 1 && location.pathname !== '/panel';
+    $('#shell').outerHTML = `<header class="topbar">
+      ${panel ? `<a class="btn icon-btn" href="/panel" title="Volver al panel" aria-label="Volver al panel">${icon('back')}</a>` : ''}
+      <a class="brand" href="${mods.length > 1 ? '/panel' : yo.inicio}">${logo()}<div><div class="brand-name">${actual ? esc(actual.txt) : esc(yo.negocio || 'Tito Restaurant').replace(/(\S+)$/, '<b>$1</b>')}</div><div class="brand-sub">${esc(yo.negocio || 'Tito Restaurant')} · MarketPOS</div></div></a>
+      <span class="grow"></span>
       <span class="live" id="live">En línea</span>
       <div class="userbox"><button class="userbtn" id="ub" aria-haspopup="true"><span class="avatar">${esc(ini)}</span><span>${esc(yo.nombre)}<small>${esc(yo.rol_nombre)}</small></span></button>
-        <div class="usermenu" id="um"><button id="um-clave">${icon('key')}Cambiar contraseña</button><button id="um-salir">${icon('logout')}Cerrar sesión</button></div></div>
+        <div class="usermenu" id="um">${panel ? `<button id="um-panel">${icon('menu')}Panel de inicio</button>` : ''}<button id="um-clave">${icon('key')}Cambiar contraseña</button><button id="um-salir">${icon('logout')}Cerrar sesión</button></div></div>
     </header>`;
     $('#ub').onclick = e => { e.stopPropagation(); $('#um').classList.toggle('open'); };
     document.addEventListener('click', () => $('#um')?.classList.remove('open'));
     $('#um-salir').onclick = async () => { await api('/api/logout', { method: 'POST', body: {} }).catch(() => { }); location.href = '/login'; };
     $('#um-clave').onclick = cambiarClave;
+    $('#um-panel') && ($('#um-panel').onclick = () => location.href = '/panel');
     return yo;
   }
   function cambiarClave() {
@@ -325,6 +329,6 @@ const T = (() => {
   return {
     $, $$, esc, money, pad, hora, fecha, fechaLarga, hoyISO, isoDe, segundosDesde, minutosDesde, reloj, hace,
     icon, logo, ART, art, foto, api, toast, fallo, modal, confirmar, elegir, precioLinea, precioTexto, carrito, tarjeta, beep, cada,
-    shell, cambiarClave, ESTADO, TIPO, FUENTE, badgeEstado, etiquetaPedido,
+    shell, cambiarClave, MODULOS, ESTADO, TIPO, FUENTE, badgeEstado, etiquetaPedido,
   };
 })();

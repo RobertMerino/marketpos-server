@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12100e">
+<link rel="icon" href="/static/img/icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/css/tito.css">
+<title>Ingreso del personal · TITO BURGER</title>
+<style>
+body { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+.side { position: relative; background: #000 url(/static/img/sitio/hero.jpg) center / cover; display: flex; flex-direction: column; justify-content: space-between; padding: 36px; }
+.side::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18,16,14,.55) 0%, rgba(18,16,14,.1) 40%, rgba(18,16,14,.92) 100%); }
+.side > * { position: relative; }
+.side h1 { font-size: clamp(40px, 5vw, 64px); max-width: 12ch; text-transform: uppercase; }
+.side h1 b { color: var(--ember); font-weight: 800; }
+.side p { color: var(--ink-2); max-width: 44ch; margin-top: 10px; }
+.formwrap { display: grid; place-items: center; padding: 32px 20px; }
+form { width: min(380px, 100%); display: grid; gap: 16px; }
+form h2 { font-size: 32px; }
+.err { background: var(--bad-soft); color: #ff9b8e; border-radius: 10px; padding: 10px 14px; font-size: 14px; font-weight: 500; display: none; }
+.err.show { display: block; }
+.pw { position: relative; }
+.pw .input { padding-inline-end: 50px; }
+.pw button { position: absolute; inset-inline-end: 4px; top: 4px; }
+.foot { color: var(--mute); font-size: 13px; text-align: center; }
+.foot a { color: var(--ink-2); }
+@media (max-width: 860px) {
+  body { grid-template-columns: minmax(0, 1fr); }
+  .side { min-height: 34vh; padding: 22px; }
+  .side h1 { font-size: 34px; }
+  .side p { display: none; }
+}
+</style>
+</head>
+<body>
+<aside class="side">
+  <a class="brand" href="/" id="brand"></a>
+  <div>
+    <h1>Fuego real, <b>servicio</b> sin pausa.</h1>
+    <p>Caja, meseros y cocina conectados en tiempo real. Ingresa con tu usuario para empezar el turno.</p>
+  </div>
+</aside>
+
+<main class="formwrap">
+  <form id="f-login" autocomplete="on" novalidate>
+    <div><h2>Ingreso del personal</h2><p class="muted">Usa el usuario que te asignó el administrador.</p></div>
+    <div class="err" id="err" role="alert"></div>
+    <label class="field"><span>Usuario</span>
+      <div class="input-icon"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      <input class="input" id="usuario" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+    </label>
+    <label class="field"><span>Contraseña</span>
+      <div class="pw"><input class="input" id="clave" name="password" type="password" autocomplete="current-password" required>
+      <button type="button" class="btn btn-ghost btn-sm icon-btn" id="ver" aria-label="Mostrar contraseña"></button></div>
+    </label>
+    <button class="btn btn-primary btn-lg" id="entrar">Ingresar</button>
+    <p class="foot">¿Olvidaste tu contraseña? Pídele al administrador que la restablezca.<br><a href="/">Ir a la web del restaurante</a></p>
+  </form>
+
+  <form id="f-clave" hidden novalidate>
+    <div><h2>Crea tu contraseña</h2><p class="muted">Es tu primer ingreso o tu contraseña fue restablecida. Elige una nueva solo para ti.</p></div>
+    <div class="err" id="err2" role="alert"></div>
+    <label class="field"><span>Nueva contraseña</span><input class="input" id="n1" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label class="field"><span>Repite la contraseña</span><input class="input" id="n2" type="password" autocomplete="new-password" minlength="8" required></label>
+    <p class="small muted">Mínimo 8 caracteres. Evita fechas de cumpleaños o el nombre del local.</p>
+    <button class="btn btn-primary btn-lg">Guardar y continuar</button>
+  </form>
+</main>
+
+<script src="/static/js/tito.js"></script>
+<script>
+{
+  const { $, api, icon, logo } = T;
+  $('#brand').innerHTML = logo(40) + '<div><div class="brand-name">TITO <b>BURGER</b></div><div class="brand-sub">Sistema MarketPOS</div></div>';
+  $('#ver').innerHTML = icon('eye');
+  $('#ver').onclick = () => { const c = $('#clave'); c.type = c.type === 'password' ? 'text' : 'password'; };
+  const volver = (() => { const v = new URLSearchParams(location.search).get('volver') || ''; return /^\/[a-z]/.test(v) ? v : ''; })();
+  let claveActual = '', destino = '/';
+  const error = (id, msg) => { const e = $(id); e.textContent = msg; e.classList.toggle('show', !!msg); };
+
+  $('#f-login').onsubmit = async e => {
+    e.preventDefault();
+    error('#err', '');
+    const usuario = $('#usuario').value.trim(), clave = $('#clave').value;
+    if (!usuario || !clave) return error('#err', 'Escribe tu usuario y contraseña.');
+    $('#entrar').disabled = true;
+    try {
+      const r = await api('/api/login', { method: 'POST', body: { usuario, clave } });
+      destino = volver || r.inicio;
+      if (r.cambiar_clave) {
+        claveActual = clave;
+        $('#f-login').hidden = true; $('#f-clave').hidden = false; $('#n1').focus();
+      } else location.href = destino;
+    } catch (err) { error('#err', err.message); $('#clave').select(); }
+    $('#entrar').disabled = false;
+  };
+
+  $('#f-clave').onsubmit = async e => {
+    e.preventDefault();
+    const a = $('#n1').value, b = $('#n2').value;
+    if (a.length < 8) return error('#err2', 'La contraseña debe tener al menos 8 caracteres.');
+    if (a !== b) return error('#err2', 'Las contraseñas no coinciden.');
+    try { await api('/api/yo/clave', { method: 'POST', body: { actual: claveActual, nueva: a } }); location.href = destino; }
+    catch (err) { error('#err2', err.message); }
+  };
+  $('#usuario').focus();
+}
+</script>
+</body>
+</html>

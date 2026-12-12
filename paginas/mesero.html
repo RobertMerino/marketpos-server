@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12100e">
+<link rel="icon" href="/static/img/icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/css/tito.css">
+<title>Mesas · TITO BURGER</title>
+<style>
+.page { max-width: 1100px; padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+.sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+.sum div { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
+.sum b { font-family: var(--display); font-size: 30px; line-height: 1; display: block; }
+.sum span { font-size: 12px; color: var(--mute); font-weight: 600; }
+.tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.tb { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px; min-height: 132px; text-align: start; display: flex; flex-direction: column; gap: 6px; }
+.tb:hover { border-color: #5c4f43; }
+.tb .n { font-family: var(--display); font-size: 44px; line-height: .9; }
+.tb .st { font-size: 13px; font-weight: 600; color: var(--ok); }
+.tb.busy { background: linear-gradient(160deg, #2c2016 0%, var(--panel) 70%); border-color: #6a4426; }
+.tb.busy .st { color: var(--ember-2); }
+.tb .tot { margin-top: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tb .flags { position: absolute; top: 12px; inset-inline-end: 12px; display: grid; gap: 4px; justify-items: end; }
+.tb.ready { border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok); }
+.back { margin-bottom: 14px; }
+.list { display: grid; gap: 10px; }
+.item { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px; text-align: start; width: 100%; }
+.item .ph { width: 72px; height: 72px; border-radius: 10px; overflow: hidden; }
+.item .ph img { width: 100%; height: 100%; object-fit: cover; }
+.item .nm { font-weight: 700; }
+.item .ds { font-size: 12.5px; color: var(--mute); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.item .pr { font-weight: 700; color: var(--ember-2); font-variant-numeric: tabular-nums; }
+.item .add { width: 44px; height: 44px; border-radius: 12px; background: var(--ember); color: var(--ember-ink); display: grid; place-items: center; position: relative; }
+.item .add em { position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; border-radius: 99px; background: var(--ink); color: var(--bg); font-style: normal; font-size: 12px; font-weight: 800; display: grid; place-items: center; padding: 0 5px; }
+.item.off { opacity: .45; pointer-events: none; }
+.sticky-tools { position: sticky; top: 63px; z-index: 5; background: var(--bg); padding: 8px 0 12px; display: grid; gap: 10px; }
+.cartbar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 20; max-width: 1076px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 8px 0 18px; min-height: 64px; border-radius: 18px; background: var(--ember); color: var(--ember-ink); font-weight: 700; box-shadow: 0 18px 40px rgba(0,0,0,.5); border: 0; width: auto; }
+.cartbar .btn { background: var(--ember-ink); color: var(--ink); border: 0; }
+.ped { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.ped .h { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.ped ul { list-style: none; margin: 0; padding: 6px 14px 10px; }
+.ped li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; font-size: 14px; }
+.ped li small { display: block; color: var(--mute); font-size: 12px; }
+.ped .a { display: flex; gap: 8px; padding: 0 14px 14px; flex-wrap: wrap; }
+@media (max-width: 420px) { .tables { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<div id="shell"></div>
+<main class="page">
+  <!-- Vista 1: mesas -->
+  <section id="v-mesas">
+    <div class="page-head"><div><h1>Mesas</h1><p>Toca una mesa para tomar o ver su pedido.</p></div>
+      <button class="btn" id="llevar"></button></div>
+    <div class="sum"><div><span>Libres</span><b id="s-lib">–</b></div><div><span>Ocupadas</span><b id="s-ocu">–</b></div><div><span>Listos para servir</span><b id="s-lis" style="color:var(--ok)">–</b></div></div>
+    <div class="tables" id="tables"><div class="loading" style="grid-column:1/-1"><div class="spinner"></div></div></div>
+  </section>
+
+  <!-- Vista 2: detalle de mesa -->
+  <section id="v-mesa" hidden>
+    <button class="btn btn-ghost back" data-volver></button>
+    <div class="page-head"><div><h1 id="m-tit"></h1><p id="m-sub"></p></div><button class="btn btn-primary btn-lg" id="m-agregar"></button></div>
+    <div class="list" id="m-peds"></div>
+  </section>
+
+  <!-- Vista 3: tomar pedido -->
+  <section id="v-tomar" hidden>
+    <button class="btn btn-ghost back" data-volver></button>
+    <div class="page-head" style="margin-bottom:4px"><div><h1 id="t-tit"></h1><p id="t-sub"></p></div></div>
+    <div class="sticky-tools">
+      <div class="input-icon"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input class="input" id="q" type="search" placeholder="Buscar en el menú" autocomplete="off"></div>
+      <div class="chips" id="cats"></div>
+    </div>
+    <div class="list" id="prods"></div>
+  </section>
+</main>
+<button class="cartbar" id="cartbar" hidden><span id="cb-txt"></span><span class="btn">Ver pedido</span></button>
+
+<script src="/static/js/tito.js"></script>
+<script>
+{
+  const { $, $$, esc, money, icon, api, toast, fallo, modal, elegirSabores, carrito, foto, pad, hace, badgeEstado } = T;
+  let menu, mesas = [], cat, query = '', mesaSel = null, tipoSel = 'mesa', editando = null, hoja = null;
+  const cart = carrito(pintarCarrito);
+
+  $('#llevar').innerHTML = icon('bag', 'i-sm') + 'Pedido para llevar';
+  $$('[data-volver]').forEach(b => { b.innerHTML = icon('back') + 'Volver'; b.onclick = volver; });
+
+  function ver(v) { ['mesas', 'mesa', 'tomar'].forEach(x => $('#v-' + x).hidden = x !== v); $('#cartbar').hidden = v !== 'tomar' || !cart.lineas.length; scrollTo(0, 0); }
+  async function volver() {
+    if (!$('#v-tomar').hidden && cart.lineas.length && !(await T.confirmar('Salir sin enviar', 'Los productos que agregaste no se enviaron a cocina.', { ok: 'Salir', peligro: true }))) return;
+    cart.lineas = []; editando = null;
+    if (!$('#v-tomar').hidden && tipoSel === 'mesa' && mesaInfo()?.ocupada) return abrirMesa(mesaSel);
+    ver('mesas'); cargar();
+  }
+  const mesaInfo = () => mesas.find(m => m.numero === mesaSel);
+
+  /* ---------- Mesas ---------- */
+  async function cargar() {
+    mesas = await api('/api/mesas');
+    $('#s-lib').textContent = mesas.filter(m => !m.ocupada).length;
+    $('#s-ocu').textContent = mesas.filter(m => m.ocupada).length;
+    $('#s-lis').textContent = mesas.reduce((a, m) => a + m.listos, 0);
+    $('#tables').innerHTML = mesas.map(m => `<button class="tb ${m.ocupada ? 'busy' : ''} ${m.listos ? 'ready' : ''}" data-m="${m.numero}">
+      <span class="n">${m.numero}</span><span class="st">${m.ocupada ? 'Ocupada · ' + hace(m.desde) : 'Libre'}</span>
+      <span class="flags">${m.listos ? `<span class="badge b-listo">${m.listos} listo${m.listos > 1 ? 's' : ''}</span>` : ''}${m.pendientes ? `<span class="badge b-preparando">${m.pendientes} en cocina</span>` : ''}</span>
+      ${m.ocupada ? `<span class="tot">${money(m.total)}</span>` : ''}</button>`).join('');
+    if (!$('#v-mesa').hidden) pintarMesa();
+  }
+  $('#tables').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; const n = +b.dataset.m; const m = mesas.find(x => x.numero === n); m.ocupada ? abrirMesa(n) : tomar('mesa', n); };
+  $('#llevar').onclick = () => tomar('llevar', null);
+
+  function abrirMesa(n) { mesaSel = n; tipoSel = 'mesa'; pintarMesa(); ver('mesa'); }
+  function pintarMesa() {
+    const m = mesaInfo(); if (!m) return;
+    $('#m-tit').textContent = 'Mesa ' + m.numero;
+    $('#m-sub').textContent = m.ocupada ? `Cuenta ${money(m.total)} · abierta ${hace(m.desde)}` : 'Libre';
+    $('#m-agregar').innerHTML = icon('plus') + (m.ocupada ? 'Agregar pedido' : 'Tomar pedido');
+    $('#m-peds').innerHTML = m.pedidos.length ? m.pedidos.map(p => `<div class="ped"><div class="h"><b>Pedido #${pad(p.numero)} · ${T.hora(p.creado)}</b>${badgeEstado(p.estado)}</div>
+      <ul>${p.items.map(it => `<li><span>${it.cantidad} × ${esc(it.nombre)}${it.sabores || it.nota ? `<small>${esc([it.sabores, it.nota].filter(Boolean).join(' · '))}</small>` : ''}</span><span class="num">${money(it.precio * it.cantidad)}</span></li>`).join('')}</ul>
+      <div class="a">${p.estado === 'listo' ? `<button class="btn btn-ok" data-ent="${p.id}">${icon('tray', 'i-sm')}Servido en mesa</button>` : ''}${p.estado === 'nuevo' ? `<button class="btn" data-edit="${p.id}">${icon('edit', 'i-sm')}Editar</button>` : ''}</div></div>`).join('')
+      : `<div class="empty card">${icon('table')}<strong>Mesa libre</strong></div>`;
+  }
+  $('#m-agregar').onclick = () => tomar('mesa', mesaSel);
+  $('#m-peds').onclick = async e => {
+    const ent = e.target.closest('[data-ent]'), ed = e.target.closest('[data-edit]');
+    try {
+      if (ent) { await api('/api/pedidos/' + ent.dataset.ent, { method: 'PATCH', body: { estado: 'entregado' } }); toast('Marcado como servido'); await cargar(); }
+      if (ed) {
+        const p = mesaInfo().pedidos.find(x => x.id === +ed.dataset.edit);
+        editando = p.id;
+        cart.lineas = p.items.map(it => ({ producto_id: it.producto_id, nombre: it.nombre, precio: it.precio, cantidad: it.cantidad, sabores: it.sabores ? it.sabores.split(', ') : [], nota: it.nota }));
+        tomar('mesa', mesaSel, true);
+      }
+    } catch (er) { fallo(er); }
+  };
+
+  /* ---------- Tomar pedido ---------- */
+  function tomar(tipo, n, conservar = false) {
+    tipoSel = tipo; mesaSel = n;
+    if (!conservar) { cart.lineas = []; editando = null; }
+    $('#t-tit').textContent = tipo === 'mesa' ? 'Mesa ' + n : 'Para llevar';
+    $('#t-sub').textContent = editando ? 'Editando un pedido que aún no empieza en cocina' : 'Agrega productos y envíalos a cocina';
+    query = ''; $('#q').value = ''; pintarCats(); pintarProds(); pintarCarrito(); ver('tomar');
+  }
+  function pintarCats() { $('#cats').innerHTML = menu.categorias.map(c => `<button class="chip ${c.id === cat && !query ? 'on' : ''}" data-c="${c.id}">${esc(c.nombre)}</button>`).join(''); }
+  function pintarProds() {
+    const qq = query.toLowerCase().trim();
+    const list = menu.productos.filter(p => qq ? (p.nombre + ' ' + p.descripcion).toLowerCase().includes(qq) : p.categoria === cat);
+    $('#prods').innerHTML = list.map(p => { const n = cart.cuantos(p.id); return `<button class="item ${p.disponible ? '' : 'off'}" data-p="${p.id}">
+      <span class="ph">${foto(p)}</span><span><span class="nm">${esc(p.nombre)}</span>${p.disponible ? '' : ' <span class="badge b-bad plain">Agotado</span>'}<span class="ds">${esc(p.descripcion)}</span><span class="pr">${money(p.precio)}</span></span>
+      <span class="add">${icon('plus')}${n ? `<em>${n}</em>` : ''}</span></button>`; }).join('') || `<div class="empty">${icon('search')}<strong>Sin resultados</strong></div>`;
+  }
+  $('#cats').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; cat = b.dataset.c; query = ''; $('#q').value = ''; pintarCats(); pintarProds(); };
+  $('#q').oninput = e => { query = e.target.value; pintarCats(); pintarProds(); };
+  $('#prods').onclick = async e => {
+    const b = e.target.closest('[data-p]'); if (!b) return;
+    const p = menu.productos.find(x => x.id === +b.dataset.p);
+    if (p.sabores_max) { const s = await elegirSabores(p, menu.sabores); if (s) cart.agregar(p, s); }
+    else { cart.agregar(p); toast('+1 ' + p.nombre, 'ok', 1200); }
+  };
+  function pintarCarrito() {
+    if (!menu) return;
+    $('#cartbar').hidden = $('#v-tomar').hidden || !cart.lineas.length;
+    $('#cb-txt').textContent = `${cart.unidades()} producto${cart.unidades() === 1 ? '' : 's'} · ${money(cart.total())}`;
+    if (!$('#v-tomar').hidden) pintarProds();
+    if (hoja?.open) $('#h-lines', hoja).innerHTML = cart.lineas.length ? cart.html() : '<p class="muted">Sin productos.</p>', $('#h-tot', hoja).textContent = money(cart.total()), $('#h-ok', hoja).disabled = !cart.lineas.length;
+  }
+  $('#cartbar').onclick = () => {
+    hoja = modal({
+      titulo: (tipoSel === 'mesa' ? 'Mesa ' + mesaSel : 'Para llevar') + ' · pedido',
+      cuerpo: `${tipoSel === 'llevar' ? '<div class="grid-2"><input class="input" id="h-nom" placeholder="Nombre del cliente" maxlength="80"><input class="input" id="h-tel" placeholder="Teléfono" maxlength="30" inputmode="tel"></div>' : ''}
+        <div id="h-lines"></div><textarea class="textarea" id="h-nota" placeholder="Nota general para cocina (opcional)" maxlength="300"></textarea>
+        <div class="totals"><div class="grand"><span>Total</span><span id="h-tot"></span></div></div>`,
+      pie: `<button class="btn" data-x>Seguir agregando</button><button class="btn btn-primary btn-lg" id="h-ok">${icon('chef')}${editando ? 'Guardar cambios' : 'Enviar a cocina'}</button>`,
+    });
+    $('#h-lines', hoja).onclick = e => cart.manejar(e);
+    pintarCarrito();
+    $('#h-ok', hoja).onclick = async () => {
+      $('#h-ok', hoja).disabled = true;
+      try {
+        if (editando) await api(`/api/pedidos/${editando}/items`, { method: 'PUT', body: { items: cart.paraEnviar() } });
+        else await api('/api/pedidos', { method: 'POST', body: { tipo: tipoSel, mesa: mesaSel, items: cart.paraEnviar(), notas: $('#h-nota', hoja).value, cliente: { nombre: $('#h-nom', hoja)?.value || '', telefono: $('#h-tel', hoja)?.value || '' } } });
+        toast(editando ? 'Pedido actualizado' : 'Pedido enviado a cocina');
+        hoja.close(); cart.lineas = []; editando = null;
+        await cargar();
+        tipoSel === 'mesa' ? abrirMesa(mesaSel) : ver('mesas');
+      } catch (er) { fallo(er); $('#h-ok', hoja).disabled = false; }
+    };
+  };
+
+  (async () => {
+    try {
+      await T.shell();
+      menu = await api('/api/menu');
+      cat = menu.categorias[0].id;
+      T.cada(5000, cargar);
+    } catch (e) { fallo(e); }
+  })();
+}
+</script>
+</body>
+</html>

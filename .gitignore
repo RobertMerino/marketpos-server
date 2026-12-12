@@ -1,0 +1,7 @@
+# Datos del restaurante: base de datos, respaldos y clave de sesión
+datos/
+# Fotos subidas desde Administración
+static/img/productos/p[0-9]*-*
+__pycache__/
+*.pyc
+.vscode/

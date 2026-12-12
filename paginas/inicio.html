@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12100e">
+<link rel="icon" href="/static/img/icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/css/tito.css">
+<title>TITO BURGER · Hamburguesas y parrilla al carbón</title>
+<meta name="description" content="TITO BURGER: hamburguesas, cortes, alitas y parrilla cocinados al carbón. Mira el menú y pide en línea para retirar o a domicilio.">
+<style>
+.nav { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; align-items: center; gap: 18px; padding: 14px clamp(16px, 4vw, 48px); transition: background .2s, border-color .2s; border-bottom: 1px solid transparent; }
+.nav.solid { background: rgba(18,16,14,.94); backdrop-filter: blur(10px); border-color: var(--line); }
+.nav ul { display: flex; gap: 4px; list-style: none; margin: 0 0 0 auto; padding: 0; }
+.nav ul a { color: var(--ink-2); text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 14px; border-radius: 999px; }
+.nav ul a:hover { color: var(--ink); background: rgba(255,255,255,.06); }
+.hero { position: relative; min-height: min(92vh, 860px); display: grid; align-items: end; padding: 120px clamp(16px, 4vw, 48px) clamp(40px, 7vw, 80px); background: #000 url(/static/img/sitio/hero.jpg) 62% center / cover; }
+.hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(18,16,14,.95) 0%, rgba(18,16,14,.7) 40%, rgba(18,16,14,.1) 75%), linear-gradient(0deg, var(--bg) 0%, transparent 30%); }
+.hero > div { position: relative; max-width: 1240px; width: 100%; margin: 0 auto; }
+.kick { display: inline-flex; align-items: center; gap: 8px; color: var(--ember-2); font-weight: 700; font-size: 14px; }
+.hero h1 { font-size: clamp(60px, 10vw, 132px); line-height: .88; text-transform: uppercase; margin: 14px 0 18px; font-weight: 800; }
+.hero h1 b { color: var(--ember); display: block; font-weight: 800; }
+.hero p { max-width: 46ch; color: var(--ink-2); font-size: 17px; }
+.hero .row { margin-top: 26px; }
+.facts { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 40px; }
+.facts b { display: block; font-family: var(--display); font-size: 34px; line-height: 1; }
+.facts span { color: var(--mute); font-size: 13px; }
+section.blk { max-width: 1240px; margin: 0 auto; padding: clamp(56px, 8vw, 100px) clamp(16px, 4vw, 48px) 0; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 26px; }
+.head h2 { font-size: clamp(38px, 5.4vw, 64px); text-transform: uppercase; line-height: .92; }
+.head h2 b { color: var(--ember); font-weight: 700; }
+.head p { color: var(--mute); max-width: 44ch; }
+.feat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.fcard { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+.fcard .ph { aspect-ratio: 4 / 3; overflow: hidden; }
+.fcard .ph img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+.fcard:hover .ph img { transform: scale(1.04); }
+.fcard .tx { padding: 16px 18px 18px; display: grid; gap: 6px; flex: 1; }
+.fcard h3 { font-size: 26px; text-transform: uppercase; }
+.fcard p { color: var(--mute); font-size: 14px; }
+.fcard .pr { margin-top: auto; padding-top: 8px; font-weight: 700; font-size: 18px; color: var(--ember-2); }
+.cats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.cats a { text-decoration: none; }
+.about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: center; }
+.about .img { border-radius: 22px; overflow: hidden; aspect-ratio: 4 / 5; background: url(/static/img/productos/pollo-parrilla.jpg) center / cover; }
+.about ul { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 12px; }
+.about li { display: flex; gap: 12px; align-items: center; font-weight: 600; }
+.about li .i { color: var(--ember); }
+.about p { color: var(--ink-2); margin-top: 14px; font-size: 16px; }
+.gal { display: grid; grid-template-columns: 1.4fr 1fr 1fr; grid-template-rows: 220px 220px; gap: 12px; }
+.gal div { border-radius: 16px; background-size: cover; background-position: center; }
+.gal div:first-child { grid-row: span 2; }
+.cta { margin: clamp(56px, 8vw, 100px) auto 0; max-width: 1240px; padding: 0 clamp(16px, 4vw, 48px); }
+.cta > div { background: var(--ember); color: var(--ember-ink); border-radius: 24px; padding: clamp(28px, 5vw, 56px); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; }
+.cta h2 { font-size: clamp(40px, 6vw, 72px); text-transform: uppercase; line-height: .9; }
+.cta .btn { background: var(--ember-ink); color: var(--ink); border: 0; }
+.contact { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.ci { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 20px; display: grid; gap: 8px; align-content: start; }
+.ci .i { color: var(--ember); width: 26px; height: 26px; }
+.ci span { color: var(--mute); font-size: 13px; }
+.ci b { font-size: 16px; }
+.ci a { color: var(--ink); }
+footer { max-width: 1240px; margin: 80px auto 0; padding: 26px clamp(16px, 4vw, 48px) 40px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; color: var(--mute); font-size: 13px; }
+footer a { color: var(--mute); }
+@media (max-width: 900px) {
+  .feat { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .about { grid-template-columns: minmax(0, 1fr); }
+  .about .img { aspect-ratio: 16 / 10; }
+  .contact { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .nav ul { display: none; }
+  .nav .btn { margin-inline-start: auto; }
+}
+@media (max-width: 560px) {
+  .feat, .contact { grid-template-columns: minmax(0, 1fr); }
+  .gal { grid-template-columns: 1fr 1fr; grid-template-rows: 200px 140px 140px; }
+  .gal div:first-child { grid-column: span 2; grid-row: auto; }
+  .hero { background-position: 70% center; }
+}
+</style>
+</head>
+<body>
+<nav class="nav" id="nav">
+  <a class="brand" href="/" id="brand"></a>
+  <ul><li><a href="#menu">Menú</a></li><li><a href="#nosotros">Nosotros</a></li><li><a href="#galeria">Galería</a></li><li><a href="#contacto">Contacto</a></li></ul>
+  <a class="btn btn-primary" href="/menu">Pedir en línea</a>
+</nav>
+
+<header class="hero">
+  <div>
+    <span class="kick" id="kick"></span>
+    <h1>Sabor que <b>arde.</b></h1>
+    <p>Carne jugosa, pan artesanal y el auténtico sabor de la parrilla. No hacemos hamburguesas normales: las hacemos sobre carbón.</p>
+    <div class="row"><a class="btn btn-primary btn-lg" href="/menu" id="b-pedir"></a><a class="btn btn-lg" href="#menu">Ver el menú</a></div>
+    <div class="facts"><div><b>100%</b><span>cocción al carbón</span></div><div><b id="f-prod">40+</b><span>platos en el menú</span></div><div><b id="f-hor">17:00</b><span id="f-hor-t">abrimos de martes a domingo</span></div></div>
+  </div>
+</header>
+
+<section class="blk" id="menu">
+  <div class="head"><h2>Las que <b>más piden</b></h2><p>Hamburguesas con Papas Tito incluidas. Además: cortes, alitas, parrilladas, combos y limonadas.</p></div>
+  <div class="feat" id="feat"></div>
+  <div class="cats" id="cats"></div>
+</section>
+
+<section class="blk" id="nosotros">
+  <div class="about">
+    <div class="img" role="img" aria-label="Pollo cocinándose sobre la parrilla de carbón"></div>
+    <div>
+      <span class="kick">Nuestra historia</span>
+      <div class="head" style="margin:10px 0 0"><h2>No es solo <b>una burger.</b></h2></div>
+      <p>En TITO BURGER creemos que una buena hamburguesa comienza con fuego real. Seleccionamos carne fresca, ingredientes de calidad y cocinamos cada pieza directamente sobre carbón para conseguir un sabor ahumado único.</p>
+      <ul id="valores"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="galeria">
+  <div class="head"><h2>Mira lo que <b>está ardiendo.</b></h2></div>
+  <div class="gal">
+    <div style="background-image:url(/static/img/sitio/hero.jpg)" role="img" aria-label="Hamburguesa de la casa"></div>
+    <div style="background-image:url(/static/img/productos/hawai.jpg)" role="img" aria-label="Hamburguesa Hawai con piña asada"></div>
+    <div style="background-image:url(/static/img/productos/big-boss.jpg)" role="img" aria-label="Hamburguesa con tocino"></div>
+    <div style="background-image:url(/static/img/productos/parrillera.jpg)" role="img" aria-label="Hamburguesa Parrillera con papas"></div>
+    <div style="background-image:url(/static/img/productos/pollo-parrilla.jpg)" role="img" aria-label="Pollo a la parrilla"></div>
+  </div>
+</section>
+
+<div class="cta"><div><h2>¿Ya te dio<br>hambre?</h2><div class="row"><a class="btn btn-lg" href="/menu">Pedir para retirar</a><a class="btn btn-lg" href="/menu?tipo=delivery">Pedir a domicilio</a></div></div></div>
+
+<section class="blk" id="contacto">
+  <div class="head"><h2>Ven a <b>visitarnos.</b></h2></div>
+  <div class="contact" id="contact"></div>
+</section>
+
+<footer><span id="copy"></span><span><a href="/login">Acceso del personal</a></span></footer>
+
+<script src="/static/js/tito.js"></script>
+<script>
+{
+  const { $, esc, money, icon, api, foto } = T;
+  $('#brand').innerHTML = T.logo(40) + '<div class="brand-name">TITO <b>BURGER</b></div>';
+  $('#kick').innerHTML = icon('flame', 'i-sm') + 'Hamburguesas hechas al carbón';
+  $('#b-pedir').innerHTML = icon('bag') + 'Pedir ahora';
+  $('#valores').innerHTML = ['Carne preparada al momento', 'Cocción 100% al carbón', 'Ingredientes frescos', 'Salsas de la casa'].map(v => `<li>${icon('check')}${v}</li>`).join('');
+  addEventListener('scroll', () => $('#nav').classList.toggle('solid', scrollY > 40), { passive: true });
+
+  (async () => {
+    try {
+      const m = await api('/api/menu'), n = m.negocio;
+      const destacados = m.productos.filter(p => p.categoria === 'hamburguesas' && p.imagen).slice(0, 3);
+      $('#feat').innerHTML = destacados.map(p => `<a class="fcard" href="/menu" style="text-decoration:none;color:inherit"><div class="ph">${foto(p)}</div><div class="tx"><h3>${esc(p.nombre)}</h3><p>${esc(p.descripcion)}</p><span class="pr">${money(p.precio)}</span></div></a>`).join('');
+      $('#cats').innerHTML = m.categorias.map(c => `<a class="chip" href="/menu">${esc(c.nombre)}</a>`).join('');
+      $('#f-prod').textContent = m.productos.length;
+      const h = (n.horario || '').match(/(\d{1,2}:\d{2})/);
+      if (h) { $('#f-hor').textContent = h[1]; $('#f-hor-t').textContent = 'abrimos · ' + n.horario.split('·')[0].trim().toLowerCase(); }
+      const tel = (n.telefono || '').replace(/\D/g, '');
+      $('#contact').innerHTML = [
+        ['pin', 'Dirección', esc(n.direccion), `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(n.direccion)}`, 'Abrir en el mapa'],
+        ['phone', 'Teléfono', esc(n.telefono), tel ? 'tel:' + tel : '', ''],
+        ['clock', 'Horario', esc(n.horario), '', ''],
+        ['whatsapp', 'Pedidos por WhatsApp', 'Escríbenos', n.whatsapp ? 'https://wa.me/' + n.whatsapp.replace(/\D/g, '') : '', 'Abrir WhatsApp'],
+      ].map(([ic, t, v, href, lnk]) => `<div class="ci">${icon(ic)}<span>${t}</span><b>${v}</b>${href && lnk ? `<a href="${href}" target="_blank" rel="noopener">${lnk}</a>` : ''}</div>`).join('');
+      $('#copy').textContent = `© ${new Date().getFullYear()} ${n.nombre} · ${n.eslogan}`;
+    } catch (e) { /* la página se ve igual sin datos */ }
+  })();
+}
+</script>
+</body>
+</html>

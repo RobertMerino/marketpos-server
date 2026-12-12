@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12100e">
+<link rel="icon" href="/static/img/icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/css/tito.css">
+<title>Caja · TITO BURGER</title>
+<style>
+.pos { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 18px; align-items: start; }
+.catalog-tools { display: grid; gap: 12px; margin-bottom: 14px; }
+.ticket { position: sticky; top: 76px; display: flex; flex-direction: column; max-height: calc(100dvh - 92px); }
+.ticket .card-head { flex-wrap: wrap; }
+.ticket-sec { padding: 14px 18px; border-bottom: 1px solid var(--line); display: grid; gap: 10px; }
+.lines { flex: 1; overflow-y: auto; padding: 0 18px; min-height: 120px; }
+.ticket-foot { padding: 14px 18px 18px; border-top: 1px solid var(--line); display: grid; gap: 12px; }
+.acts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 8px; }
+.mesas-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; }
+.mesas-pick button { min-height: 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-weight: 700; position: relative; }
+.mesas-pick button.busy::after { content: ""; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+.mesas-pick button.on { background: var(--ember); border-color: var(--ember); color: var(--ember-ink); }
+.accounts { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.acc { display: flex; flex-direction: column; }
+.acc .top { display: flex; justify-content: space-between; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); align-items: start; }
+.acc .top h3 { font-size: 24px; }
+.acc ul { list-style: none; margin: 0; padding: 8px 16px; flex: 1; }
+.acc li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; font-size: 14px; }
+.acc li small { display: block; color: var(--mute); font-size: 12px; }
+.acc li.info { display: block; padding-top: 8px; }
+.acc .comanda { font-size: 12px; color: var(--mute); padding: 8px 0 2px; display: flex; gap: 8px; align-items: center; border-top: 1px dashed var(--line); margin-top: 4px; }
+.acc .comanda:first-child { border-top: 0; margin-top: 0; }
+.acc .bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.acc .bottom b { font-family: var(--display); font-size: 26px; }
+.paybig { font-family: var(--display); font-size: 52px; text-align: center; color: var(--ember-2); line-height: 1; }
+.change { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 12px; background: var(--ok-soft); color: var(--ok); font-weight: 700; font-size: 20px; }
+.change.bad { background: var(--bad-soft); color: #ff8d7f; }
+.quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+details.more summary { cursor: pointer; font-weight: 600; color: var(--ink-2); list-style: none; display: flex; gap: 8px; align-items: center; }
+details.more summary::-webkit-details-marker { display: none; }
+details.more[open] summary { margin-bottom: 12px; }
+@media (max-width: 1080px) { .pos { grid-template-columns: minmax(0, 1fr) 340px; } }
+@media (max-width: 860px) {
+  .pos { grid-template-columns: minmax(0, 1fr); }
+  .ticket { position: static; max-height: none; }
+}
+</style>
+</head>
+<body>
+<div id="shell"></div>
+<main class="page">
+  <div class="page-head">
+    <div class="seg" id="tabs">
+      <button data-t="venta" class="on"><svg class="i i-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nueva venta</button>
+      <button data-t="cuentas">Por cobrar <span class="count" id="n-cuentas">0</span></button>
+    </div>
+    <div class="row"><span class="muted small" id="hoy"></span><button class="btn" id="cierre"></button></div>
+  </div>
+
+  <section id="v-venta" class="pos">
+    <div>
+      <div class="catalog-tools">
+        <div class="input-icon"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input class="input" id="q" type="search" placeholder="Buscar producto  ( / )" autocomplete="off"></div>
+        <div class="chips" id="cats"></div>
+      </div>
+      <div class="products" id="grid"><div class="loading"><div class="spinner"></div></div></div>
+    </div>
+
+    <aside class="card ticket" aria-label="Pedido actual">
+      <div class="card-head"><h3>Pedido actual</h3><button class="btn btn-ghost btn-sm" id="vaciar">Vaciar</button></div>
+      <div class="ticket-sec">
+        <div class="seg fill" id="tipo">
+          <button data-v="mesa" class="on">Mesa</button><button data-v="llevar">Para llevar</button><button data-v="delivery">Delivery</button>
+        </div>
+        <div id="d-mesa"><div class="mesas-pick" id="mesas"></div><p class="small muted" style="margin-top:6px">El punto amarillo indica una mesa con cuenta abierta.</p></div>
+        <div id="d-cliente" hidden class="stack" style="gap:8px">
+          <input class="input" id="c-nombre" placeholder="Nombre del cliente" maxlength="80">
+          <input class="input" id="c-tel" placeholder="Teléfono" inputmode="tel" maxlength="30">
+          <input class="input" id="c-dir" placeholder="Dirección de entrega" maxlength="200" hidden>
+        </div>
+      </div>
+      <div class="lines" id="lines"></div>
+      <div class="ticket-foot">
+        <div class="totals"><div><span>Productos</span><span id="t-items">0</span></div><div class="grand"><span>Total</span><span id="t-total">$0.00</span></div></div>
+        <div class="acts">
+          <button class="btn btn-lg" id="enviar" disabled>Enviar a cocina</button>
+          <button class="btn btn-primary btn-lg" id="cobrar" disabled>Cobrar</button>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <section id="v-cuentas" hidden>
+    <div class="accounts" id="accounts"></div>
+  </section>
+</main>
+
+<script src="/static/js/tito.js"></script>
+<script>
+{
+  const { $, $$, esc, money, icon, api, toast, fallo, modal, confirmar, elegirSabores, carrito, tarjeta, hace, pad, badgeEstado, etiquetaPedido } = T;
+  let menu = { productos: [], categorias: [], sabores: [], mesas: 8 }, cat = 'hamburguesas', query = '';
+  let tipo = 'mesa', mesa = null, mesasInfo = [], cuentas = [];
+  const cart = carrito(pintarTicket);
+
+  $('#cierre').innerHTML = icon('chart', 'i-sm') + 'Cierre del día';
+  $('#hoy').textContent = T.fechaLarga(new Date());
+
+  /* ---------- Catálogo ---------- */
+  function pintarCats() {
+    $('#cats').innerHTML = menu.categorias.map(c => `<button class="chip ${c.id === cat && !query ? 'on' : ''}" data-c="${c.id}">${esc(c.nombre)}</button>`).join('');
+  }
+  function pintarGrid() {
+    const qq = query.toLowerCase().trim();
+    const list = menu.productos.filter(p => qq ? (p.nombre + ' ' + p.descripcion).toLowerCase().includes(qq) : p.categoria === cat);
+    $('#grid').innerHTML = list.length ? list.map(p => tarjeta(p, cart.cuantos(p.id))).join('')
+      : `<div class="empty" style="grid-column:1/-1">${icon('search')}<strong>Sin resultados</strong><span>Prueba con otro nombre.</span></div>`;
+  }
+  $('#cats').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; cat = b.dataset.c; query = ''; $('#q').value = ''; pintarCats(); pintarGrid(); };
+  $('#q').oninput = e => { query = e.target.value; pintarCats(); pintarGrid(); };
+  document.addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('#q').focus(); } });
+  $('#grid').onclick = async e => {
+    const b = e.target.closest('[data-p]'); if (!b) return;
+    const p = menu.productos.find(x => x.id === +b.dataset.p);
+    if (p.sabores_max) { const s = await elegirSabores(p, menu.sabores); if (s) cart.agregar(p, s); }
+    else cart.agregar(p);
+  };
+
+  /* ---------- Ticket ---------- */
+  function pintarMesas() {
+    $('#mesas').innerHTML = Array.from({ length: menu.mesas }, (_, i) => i + 1).map(n => {
+      const m = mesasInfo.find(x => x.numero === n);
+      return `<button data-m="${n}" class="${mesa === n ? 'on' : ''} ${m?.ocupada ? 'busy' : ''}" title="${m?.ocupada ? 'Cuenta abierta ' + money(m.total) : 'Libre'}">${n}</button>`;
+    }).join('');
+  }
+  $('#mesas').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; mesa = +b.dataset.m; pintarMesas(); pintarTicket(); };
+  $('#tipo').onclick = e => {
+    const b = e.target.closest('[data-v]'); if (!b) return; tipo = b.dataset.v;
+    $$('#tipo button').forEach(x => x.classList.toggle('on', x === b));
+    $('#d-mesa').hidden = tipo !== 'mesa'; $('#d-cliente').hidden = tipo === 'mesa'; $('#c-dir').hidden = tipo !== 'delivery';
+    pintarTicket();
+  };
+  function pintarTicket() {
+    $('#lines').innerHTML = cart.lineas.length ? cart.html() : `<div class="empty">${icon('burger')}<strong>Pedido vacío</strong><span>Toca un producto para agregarlo.</span></div>`;
+    $('#t-items').textContent = cart.unidades();
+    $('#t-total').textContent = money(cart.total());
+    const listo = cart.lineas.length && (tipo !== 'mesa' || mesa);
+    $('#enviar').disabled = !listo; $('#cobrar').disabled = !listo;
+    $('#cobrar').textContent = cart.lineas.length ? 'Cobrar ' + money(cart.total()) : 'Cobrar';
+    $('#enviar').title = tipo === 'mesa' && !mesa ? 'Elige una mesa' : '';
+    pintarGrid();
+  }
+  $('#lines').onclick = e => cart.manejar(e);
+  $('#vaciar').onclick = async () => { if (cart.lineas.length && await confirmar('Vaciar pedido', 'Se quitarán todos los productos del pedido actual.', { ok: 'Vaciar', peligro: true })) cart.vaciar(); };
+
+  const datosPedido = () => ({
+    tipo, mesa: tipo === 'mesa' ? mesa : null, items: cart.paraEnviar(),
+    cliente: tipo === 'mesa' ? {} : { nombre: $('#c-nombre').value, telefono: $('#c-tel').value, direccion: $('#c-dir').value },
+  });
+  const limpiar = () => { cart.vaciar(); ['#c-nombre', '#c-tel', '#c-dir'].forEach(s => $(s).value = ''); mesa = null; pintarMesas(); };
+
+  $('#enviar').onclick = async () => {
+    $('#enviar').disabled = true;
+    try {
+      const p = await api('/api/pedidos', { method: 'POST', body: datosPedido() });
+      toast(`Pedido #${pad(p.numero)} enviado a cocina`);
+      limpiar(); refrescar();
+    } catch (e) { fallo(e); pintarTicket(); }
+  };
+  $('#cobrar').onclick = () => cobrar({ total: cart.total(), titulo: tipo === 'mesa' ? `Mesa ${mesa}` : T.TIPO[tipo], pedido: datosPedido(), alTerminar: limpiar });
+
+  /* ---------- Cobro ---------- */
+  function cobrar({ total, titulo, pedido, pedido_ids, cliente = {} }) {
+    let metodo = 'efectivo', desc = 0;
+    const d = modal({
+      titulo: 'Cobrar · ' + esc(titulo),
+      cuerpo: `<div class="paybig num" id="pg-total"></div><p class="small muted" style="text-align:center;margin-top:-6px" id="pg-sub"></p>
+        <div class="options" id="pg-met" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <button class="option big on" data-m="efectivo">${icon('cash')}Efectivo</button>
+          <button class="option big" data-m="tarjeta">${icon('card')}Tarjeta</button>
+          <button class="option big" data-m="transferencia">${icon('bank')}Transferencia</button></div>
+        <div id="pg-ef" class="stack" style="gap:8px">
+          <label class="field"><span>Recibido</span><input class="input num" id="pg-rec" type="number" inputmode="decimal" step="0.01" min="0" style="font-size:24px;min-height:56px;font-weight:700"></label>
+          <div class="quick" id="pg-q"></div>
+          <div class="change" id="pg-ch"><span>Cambio</span><span class="num" id="pg-chv">$0.00</span></div></div>
+        <label class="field" id="pg-ref" hidden><span>Referencia o últimos 4 dígitos (opcional)</span><input class="input" id="pg-refv" maxlength="60"></label>
+        <details class="more"><summary>${icon('note', 'i-sm')}Descuento y datos del cliente</summary>
+          <div class="stack">
+            <label class="field"><span>Descuento</span><select class="select" id="pg-desc"><option value="0">Sin descuento</option><option>5</option><option>10</option><option>15</option><option>20</option><option>50</option><option>100</option></select></label>
+            <div class="grid-2"><label class="field"><span>Nombre</span><input class="input" id="pg-nom" maxlength="80" value="${esc(cliente.nombre || '')}" placeholder="Consumidor final"></label>
+            <label class="field"><span>Cédula o RUC</span><input class="input" id="pg-ced" inputmode="numeric" maxlength="13"></label></div>
+            <div class="grid-2"><label class="field"><span>Correo</span><input class="input" id="pg-mail" type="email" maxlength="120"></label>
+            <label class="field"><span>Dirección</span><input class="input" id="pg-dir" maxlength="200" value="${esc(cliente.direccion || '')}"></label></div>
+          </div></details>`,
+      pie: `<button class="btn" data-x>Volver</button><button class="btn btn-ok btn-lg" id="pg-ok">${icon('check')}Confirmar cobro</button>`,
+    });
+    const tot = () => Math.round(total * (1 - desc / 100) * 100) / 100;
+    const calc = () => {
+      $('#pg-total', d).textContent = money(tot());
+      $('#pg-sub', d).textContent = desc ? `Subtotal ${money(total)} · descuento ${desc}%` : '';
+      $('#pg-ef', d).hidden = metodo !== 'efectivo'; $('#pg-ref', d).hidden = metodo === 'efectivo';
+      const t = tot(), opts = [...new Set([Math.ceil(t), Math.ceil(t / 5) * 5, Math.ceil(t / 10) * 10, Math.ceil(t / 20) * 20])].filter(v => v >= t).slice(0, 3);
+      $('#pg-q', d).innerHTML = `<button class="btn" data-q="${t.toFixed(2)}">Exacto</button>` + opts.map(v => `<button class="btn" data-q="${v}">$${v}</button>`).join('');
+      const rec = parseFloat($('#pg-rec', d).value), ch = (rec || 0) - t;
+      const el = $('#pg-ch', d); el.classList.toggle('bad', ch < -0.001 && !!rec);
+      el.firstElementChild.textContent = ch < -0.001 && rec ? 'Falta' : 'Cambio'; $('#pg-chv', d).textContent = money(Math.abs(rec ? ch : 0));
+      $('#pg-ok', d).disabled = metodo === 'efectivo' && rec && ch < -0.001;
+    };
+    $('#pg-met', d).onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; metodo = b.dataset.m; $$('#pg-met .option', d).forEach(x => x.classList.toggle('on', x === b)); calc(); };
+    $('#pg-q', d).onclick = e => { const b = e.target.closest('[data-q]'); if (b) { $('#pg-rec', d).value = b.dataset.q; calc(); } };
+    $('#pg-rec', d).oninput = calc;
+    $('#pg-desc', d).onchange = e => { desc = +e.target.value; calc(); };
+    setTimeout(() => $('#pg-rec', d).focus(), 60);
+    $('#pg-ok', d).onclick = async () => {
+      const rec = parseFloat($('#pg-rec', d).value);
+      $('#pg-ok', d).disabled = true;
+      try {
+        const v = await api('/api/ventas', { method: 'POST', body: {
+          pedido, pedido_ids, metodo, descuento_pct: desc, recibido: metodo === 'efectivo' ? (isNaN(rec) ? tot() : rec) : null,
+          referencia: $('#pg-refv', d).value,
+          cliente: { nombre: $('#pg-nom', d).value, identificacion: $('#pg-ced', d).value.trim(), email: $('#pg-mail', d).value, direccion: $('#pg-dir', d).value },
+        } });
+        d.close();
+        if (pedido) limpiar();
+        refrescar();
+        hecho(v);
+      } catch (e) { fallo(e); $('#pg-ok', d).disabled = false; }
+    };
+    calc();
+  }
+  function hecho(v) {
+    const d = modal({
+      titulo: `Venta N.º ${pad(v.numero, 6)} registrada`,
+      cuerpo: `<div class="paybig num">${money(v.total)}</div>
+        <p style="text-align:center" class="muted">${esc(v.metodo_nombre)}${v.metodo === 'efectivo' ? ` · recibido ${money(v.recibido)}` : ''}</p>
+        ${v.metodo === 'efectivo' ? `<div class="change"><span>Entregar de cambio</span><span class="num">${money(v.cambio)}</span></div>` : ''}`,
+      pie: `<button class="btn" data-x>Listo</button><a class="btn btn-primary" href="/ticket/${v.id}?imprimir=1" target="_blank" rel="noopener">${icon('printer')}Imprimir comprobante</a>`,
+    });
+  }
+
+  /* ---------- Cuentas por cobrar ---------- */
+  async function refrescar() {
+    const [mesas, pedidos] = await Promise.all([api('/api/mesas'), api('/api/pedidos?vista=por_cobrar')]);
+    mesasInfo = mesas;
+    cuentas = [
+      ...mesas.filter(m => m.ocupada).map(m => ({ clave: 'm' + m.numero, titulo: `Mesa ${m.numero}`, sub: `Abierta ${hace(m.desde)}`, pedidos: m.pedidos, total: m.total })),
+      ...pedidos.filter(p => p.tipo !== 'mesa').map(p => ({ clave: 'p' + p.id, titulo: T.TIPO[p.tipo], sub: [p.cliente_nombre, p.telefono].filter(Boolean).join(' · ') || hace(p.creado), pedidos: [p], total: p.total, cliente: { nombre: p.cliente_nombre, direccion: p.direccion } })),
+    ];
+    $('#n-cuentas').textContent = cuentas.length;
+    pintarMesas(); pintarCuentas();
+  }
+  function pintarCuentas() {
+    $('#accounts').innerHTML = cuentas.length ? cuentas.map((c, i) => `<article class="card acc">
+      <div class="top"><div><h3>${esc(c.titulo)}</h3><span class="small muted">${esc(c.sub)}</span></div><span class="badge b-ember plain">${c.pedidos.length} pedido${c.pedidos.length > 1 ? 's' : ''}</span></div>
+      <ul>${c.pedidos.map(p => `<li class="comanda"><b>#${pad(p.numero)}</b>${badgeEstado(p.estado)}<span>${T.hora(p.creado)} · ${T.FUENTE[p.fuente] || ''}</span>
+          ${p.estado === 'listo' ? `<button class="btn btn-sm" style="margin-inline-start:auto" data-ent="${p.id}">Entregado</button>` : ''}
+          ${p.estado !== 'entregado' ? `<button class="btn btn-ghost btn-sm icon-btn" ${p.estado === 'listo' ? '' : 'style="margin-inline-start:auto"'} data-can="${p.id}" title="Cancelar pedido" aria-label="Cancelar pedido">${icon('x', 'i-sm')}</button>` : ''}</li>
+        ${p.items.map(it => `<li><span>${it.cantidad} × ${esc(it.nombre)}${it.sabores || it.nota ? `<small>${esc([it.sabores, it.nota].filter(Boolean).join(' · '))}</small>` : ''}</span><span class="num">${money(it.precio * it.cantidad)}</span></li>`).join('')}`).join('')}
+        ${c.pedidos[0].direccion ? `<li class="info small muted">${icon('pin', 'i-sm')} ${esc(c.pedidos[0].direccion)}${c.pedidos[0].ubicacion ? ` · <a href="https://www.google.com/maps?q=${encodeURIComponent(c.pedidos[0].ubicacion)}" target="_blank" rel="noopener">ver mapa</a>` : ''}</li>` : ''}
+        ${c.pedidos[0].notas ? `<li class="info small muted">${icon('note', 'i-sm')} ${esc(c.pedidos[0].notas)}</li>` : ''}</ul>
+      <div class="bottom"><b class="num">${money(c.total)}</b><button class="btn btn-primary" data-cob="${i}">${icon('cash', 'i-sm')}Cobrar</button></div>
+    </article>`).join('') : `<div class="empty card" style="grid-column:1/-1">${icon('check')}<strong>No hay cuentas pendientes</strong><span>Las mesas abiertas y los pedidos para llevar sin pagar aparecerán aquí.</span></div>`;
+  }
+  $('#accounts').onclick = async e => {
+    const cob = e.target.closest('[data-cob]'), can = e.target.closest('[data-can]'), ent = e.target.closest('[data-ent]');
+    if (cob) { const c = cuentas[+cob.dataset.cob]; cobrar({ total: c.total, titulo: c.titulo, pedido_ids: c.pedidos.map(p => p.id), cliente: c.cliente }); }
+    if (ent) { try { await api('/api/pedidos/' + ent.dataset.ent, { method: 'PATCH', body: { estado: 'entregado' } }); refrescar(); } catch (er) { fallo(er); } }
+    if (can) {
+      const motivo = await confirmar('Cancelar pedido', 'El pedido saldrá de cocina y de la cuenta. Esta acción no se puede deshacer.', { ok: 'Cancelar pedido', peligro: true, pedir: 'Motivo' });
+      if (motivo) { try { await api(`/api/pedidos/${can.dataset.can}/cancelar`, { method: 'POST', body: { motivo } }); toast('Pedido cancelado'); refrescar(); } catch (er) { fallo(er); } }
+    }
+  };
+  $('#tabs').onclick = e => {
+    const b = e.target.closest('[data-t]'); if (!b) return;
+    $$('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+    $('#v-venta').hidden = b.dataset.t !== 'venta'; $('#v-cuentas').hidden = b.dataset.t !== 'cuentas';
+  };
+
+  /* ---------- Cierre del día ---------- */
+  $('#cierre').onclick = async () => {
+    try {
+      const r = await api('/api/reportes'), s = r.resumen;
+      const filas = Object.entries(r.por_metodo).map(([k, v]) => `<div><span>${esc(k)} (${v.ventas})</span><span>${money(v.total)}</span></div>`).join('');
+      const d = modal({
+        titulo: 'Cierre del día',
+        cuerpo: `<p class="muted">${T.fechaLarga(new Date())}</p>
+          <div class="kpis"><div class="kpi hero"><span>Ventas</span><b class="num">${money(s.total)}</b><small>${s.ventas} cobros</small></div><div class="kpi"><span>Efectivo en caja</span><b class="num">${money(s.efectivo)}</b><small>sin contar fondo inicial</small></div></div>
+          <div class="totals">${filas || '<div><span>Sin ventas todavía</span><span></span></div>'}<div><span>Descuentos</span><span>${money(s.descuentos)}</span></div><div><span>IVA incluido</span><span>${money(s.iva)}</span></div><div><span>Ventas anuladas</span><span>${s.anuladas}</span></div></div>`,
+        pie: `<button class="btn" data-x>Cerrar</button><button class="btn btn-primary" id="cp">${icon('printer')}Copiar resumen</button>`,
+      });
+      $('#cp', d).onclick = async () => {
+        const txt = `CIERRE ${T.hoyISO()}\nVentas: ${money(s.total)} (${s.ventas})\n` + Object.entries(r.por_metodo).map(([k, v]) => `${k}: ${money(v.total)}`).join('\n') + `\nDescuentos: ${money(s.descuentos)}\nIVA: ${money(s.iva)}\nAnuladas: ${s.anuladas}`;
+        try { await navigator.clipboard.writeText(txt); toast('Resumen copiado'); } catch (e) { toast('No se pudo copiar', 'bad'); }
+      };
+    } catch (e) { fallo(e); }
+  };
+
+  /* ---------- Inicio ---------- */
+  (async () => {
+    try {
+      await T.shell();
+      menu = await api('/api/menu');
+      cat = menu.categorias[0]?.id;
+      pintarCats(); pintarTicket();
+      T.cada(5000, refrescar);
+      setInterval(async () => { try { const m = await api('/api/menu'); menu.productos = m.productos; pintarGrid(); } catch (e) { } }, 60000);
+    } catch (e) { fallo(e); }
+  })();
+}
+</script>
+</body>
+</html>

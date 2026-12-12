@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12100e">
+<link rel="icon" href="/static/img/icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/css/tito.css">
+<title>Reportes · TITO BURGER</title>
+<style>
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px; }
+.filters .input { width: auto; min-height: 42px; }
+.headline { font-family: var(--display); font-size: clamp(34px, 4.6vw, 52px); line-height: 1; margin-bottom: 6px; }
+.headline b { color: var(--ember); }
+.g2 { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+.g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.bar .track i.alt { background: var(--ink-2); }
+tr.anulada td { color: var(--mute); text-decoration: line-through; }
+tr.anulada td:last-child, tr.anulada td:nth-last-child(2) { text-decoration: none; }
+@media (max-width: 1000px) { .g2, .g3 { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div id="shell"></div>
+<main class="page">
+  <div class="filters">
+    <div class="seg" id="presets"><button data-p="hoy" class="on">Hoy</button><button data-p="ayer">Ayer</button><button data-p="7">7 días</button><button data-p="mes">Este mes</button><button data-p="30">30 días</button></div>
+    <input class="input" type="date" id="desde" aria-label="Desde"><span class="muted">a</span><input class="input" type="date" id="hasta" aria-label="Hasta">
+    <span class="grow"></span>
+    <a class="btn" id="excel"></a>
+  </div>
+  <div class="headline" id="headline">Cargando…</div>
+  <p class="muted" id="sub" style="margin-bottom:18px"></p>
+  <div class="kpis" id="kpis"></div>
+  <div class="g2">
+    <div class="card card-pad"><h3 id="t-tiempo">Ventas por hora</h3><div class="cols" id="tiempo" style="margin-top:12px"></div></div>
+    <div class="card card-pad"><h3>Más vendidos</h3><div class="bars" id="top" style="margin-top:14px"></div></div>
+  </div>
+  <div class="g3">
+    <div class="card card-pad"><h3>Por método de pago</h3><div class="bars" id="metodo" style="margin-top:14px"></div></div>
+    <div class="card card-pad"><h3>Por tipo de pedido</h3><div class="bars" id="tipo" style="margin-top:14px"></div></div>
+    <div class="card card-pad"><h3>Por categoría</h3><div class="bars" id="categoria" style="margin-top:14px"></div></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="card-head"><h3>Ventas</h3><input class="input" id="buscar" placeholder="Buscar cliente, cédula o N.º" style="max-width:280px;min-height:38px"></div>
+    <div class="scroll-x"><table class="table rtable"><thead><tr><th>N.º</th><th>Fecha</th><th>Pedido</th><th>Cliente</th><th>Método</th><th>Cajero</th><th class="r">Total</th><th></th></tr></thead><tbody id="ventas"></tbody></table></div>
+  </div>
+</main>
+
+<script src="/static/js/tito.js"></script>
+<script>
+{
+  const { $, $$, esc, money, icon, api, toast, fallo, confirmar, pad } = T;
+  let r, filtro = '';
+  $('#excel').innerHTML = icon('download', 'i-sm') + 'Descargar Excel';
+
+  function rango(p) {
+    const hoy = new Date(), d = new Date();
+    if (p === 'ayer') { d.setDate(d.getDate() - 1); return [T.isoDe(d), T.isoDe(d)]; }
+    if (p === '7' || p === '30') { d.setDate(d.getDate() - (+p - 1)); return [T.isoDe(d), T.isoDe(hoy)]; }
+    if (p === 'mes') { d.setDate(1); return [T.isoDe(d), T.isoDe(hoy)]; }
+    return [T.isoDe(hoy), T.isoDe(hoy)];
+  }
+  const barras = (obj, alt) => {
+    const e = Object.entries(obj); if (!e.length) return '<p class="muted small">Sin datos en este período.</p>';
+    const mx = Math.max(...e.map(([, v]) => v.total));
+    return e.sort((a, b) => b[1].total - a[1].total).map(([k, v]) => `<div class="bar"><span title="${esc(k)}">${esc(k)}</span><span class="track"><i class="${alt || ''}" style="width:${v.total / mx * 100}%"></i></span><b>${money(v.total)}</b></div>`).join('');
+  };
+
+  async function cargar() {
+    const desde = $('#desde').value, hasta = $('#hasta').value;
+    $('#excel').href = `/api/reportes/excel?desde=${desde}&hasta=${hasta}`;
+    r = await api(`/api/reportes?desde=${desde}&hasta=${hasta}`);
+    const s = r.resumen, unDia = r.desde === r.hasta;
+    const periodo = unDia ? T.fechaLarga(r.desde) : `del ${T.fecha(r.desde)} al ${T.fecha(r.hasta)}`;
+    $('#headline').innerHTML = s.ventas ? `<b>${money(s.total)}</b> en ${s.ventas} venta${s.ventas > 1 ? 's' : ''}` : 'Sin ventas en este período';
+    $('#sub').textContent = periodo.charAt(0).toUpperCase() + periodo.slice(1) + (s.anuladas ? ` · ${s.anuladas} anulada${s.anuladas > 1 ? 's' : ''} no incluida${s.anuladas > 1 ? 's' : ''}` : '');
+    $('#kpis').innerHTML = [
+      ['Ticket promedio', money(s.ticket_promedio)], ['Efectivo', money(s.efectivo)], ['IVA incluido', money(s.iva)],
+      ['Descuentos', money(s.descuentos)], ['Pedidos cancelados', s.cancelados], ['Tiempo medio en cocina', s.tiempo_cocina_min != null ? Math.round(s.tiempo_cocina_min) + ' min' : '—'],
+    ].map(([k, v]) => `<div class="kpi"><span>${k}</span><b class="num">${v}</b></div>`).join('');
+
+    // Gráfico temporal: por hora si es un día, por día si es un rango
+    let serie;
+    if (unDia) {
+      const hs = Object.keys(r.por_hora).map(Number);
+      const a = hs.length ? Math.min(12, ...hs) : 12, b = hs.length ? Math.max(23, ...hs) : 23;
+      serie = Array.from({ length: b - a + 1 }, (_, i) => { const h = pad(a + i, 2); return [h + 'h', r.por_hora[h]?.total || 0]; });
+      $('#t-tiempo').textContent = 'Ventas por hora';
+    } else {
+      serie = []; const d = new Date(r.desde + 'T00:00'), fin = new Date(r.hasta + 'T00:00');
+      while (d <= fin) { const k = T.isoDe(d); serie.push([d.toLocaleDateString('es-EC', { day: 'numeric', month: 'short' }), r.por_dia[k]?.total || 0]); d.setDate(d.getDate() + 1); }
+      $('#t-tiempo').textContent = 'Ventas por día';
+    }
+    const mx = Math.max(1, ...serie.map(s => s[1])), muchos = serie.length > 16;
+    $('#tiempo').innerHTML = serie.map(([k, v], i) => `<div class="c" title="${k}: ${money(v)}">${v && !muchos ? `<em>${Math.round(v)}</em>` : ''}<i style="height:${v / mx * 100}%"></i><small>${!muchos || i % Math.ceil(serie.length / 10) === 0 ? k : ''}</small></div>`).join('');
+
+    const top = r.productos.slice(0, 8), tmx = Math.max(1, ...top.map(p => p.cantidad));
+    $('#top').innerHTML = top.length ? top.map(p => `<div class="bar"><span title="${esc(p.nombre)}">${esc(p.nombre)}</span><span class="track"><i style="width:${p.cantidad / tmx * 100}%"></i></span><b>${p.cantidad} · ${money(p.total)}</b></div>`).join('') : '<p class="muted small">Sin datos en este período.</p>';
+    $('#metodo').innerHTML = barras(r.por_metodo);
+    $('#tipo').innerHTML = barras(r.por_tipo, 'alt');
+    $('#categoria').innerHTML = barras(Object.fromEntries(r.por_categoria.map(c => [c.categoria, { total: c.total }])));
+    pintarVentas();
+  }
+  function pintarVentas() {
+    const f = filtro.toLowerCase();
+    const vs = r.ventas.filter(v => !f || [v.numero, v.cliente_nombre, v.identificacion].join(' ').toLowerCase().includes(f));
+    $('#ventas').innerHTML = vs.length ? vs.map(v => `<tr class="${v.anulada ? 'anulada' : ''}"><td data-l="N.º">${pad(v.numero, 6)}</td><td data-l="Fecha">${T.fecha(v.creado)} ${T.hora(v.creado)}</td>
+      <td data-l="Pedido">${v.tipo === 'mesa' ? 'Mesa ' + v.mesa : T.TIPO[v.tipo] || ''}</td><td data-l="Cliente">${esc(v.cliente_nombre)}${v.identificacion && v.identificacion !== '9999999999999' ? `<div class="small muted">${esc(v.identificacion)}</div>` : ''}</td>
+      <td data-l="Método">${esc({ efectivo: 'Efectivo', tarjeta: 'Tarjeta', transferencia: 'Transferencia' }[v.metodo])}</td><td data-l="Cajero">${esc(v.cajero || '')}</td>
+      <td data-l="Total" class="r"><b>${money(v.total)}</b>${v.descuento ? `<div class="small muted">−${money(v.descuento)}</div>` : ''}</td>
+      <td class="tight">${v.anulada ? `<span class="badge b-bad" title="${esc(v.anulada_motivo)}">Anulada</span>` : `<a class="btn btn-ghost btn-sm icon-btn" href="/ticket/${v.id}" target="_blank" rel="noopener" title="Ver comprobante" aria-label="Ver comprobante">${icon('printer', 'i-sm')}</a><button class="btn btn-ghost btn-sm icon-btn" data-an="${v.id}" data-n="${v.numero}" title="Anular venta" aria-label="Anular venta">${icon('x', 'i-sm')}</button>`}</td></tr>`).join('')
+      : `<tr><td colspan="8"><div class="empty">${icon('chart')}<strong>No hay ventas</strong><span>Cambia las fechas para ver otro período.</span></div></td></tr>`;
+  }
+  $('#buscar').oninput = e => { filtro = e.target.value; pintarVentas(); };
+  $('#ventas').onclick = async e => {
+    const b = e.target.closest('[data-an]'); if (!b) return;
+    const motivo = await confirmar(`Anular venta N.º ${pad(b.dataset.n, 6)}`, 'La venta dejará de contar en los reportes y el inventario vendido regresará al stock.', { ok: 'Anular venta', peligro: true, pedir: 'Motivo de la anulación' });
+    if (!motivo) return;
+    try { await api(`/api/ventas/${b.dataset.an}/anular`, { method: 'POST', body: { motivo } }); toast('Venta anulada'); cargar(); } catch (er) { fallo(er); }
+  };
+  $('#presets').onclick = e => {
+    const b = e.target.closest('[data-p]'); if (!b) return;
+    $$('#presets button').forEach(x => x.classList.toggle('on', x === b));
+    [$('#desde').value, $('#hasta').value] = rango(b.dataset.p);
+    cargar().catch(fallo);
+  };
+  ['#desde', '#hasta'].forEach(s => $(s).onchange = () => { $$('#presets button').forEach(x => x.classList.remove('on')); cargar().catch(fallo); });
+
+  (async () => {
+    try { await T.shell(); [$('#desde').value, $('#hasta').value] = rango('hoy'); await cargar(); }
+    catch (e) { fallo(e); }
+  })();
+}
+</script>
+</body>
+</html>

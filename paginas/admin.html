@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12100e">
+<link rel="icon" href="/static/img/icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/css/tito.css">
+<title>Administración · TITO BURGER</title>
+<style>
+.thumb { width: 48px; height: 48px; border-radius: 10px; overflow: hidden; flex: none; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.pcell { display: flex; align-items: center; gap: 12px; }
+.pcell small { display: block; color: var(--mute); font-size: 12px; max-width: 46ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.toolbar .input { max-width: 260px; min-height: 40px; }
+.form { display: grid; gap: 14px; max-width: 760px; }
+.qrs { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.qr { background: #fff; color: #1e1915; border-radius: 16px; padding: 18px; text-align: center; display: grid; gap: 8px; justify-items: center; break-inside: avoid; }
+.qr svg { width: 100%; max-width: 180px; height: auto; }
+.qr b { font-family: var(--display); font-size: 34px; line-height: 1; }
+.qr small { font-size: 11px; color: #6b5f55; word-break: break-all; }
+.imgprev { width: 100%; aspect-ratio: 4/3; border-radius: 12px; overflow: hidden; background: var(--panel-2); }
+.imgprev img { width: 100%; height: 100%; object-fit: cover; }
+@media print {
+  body { background: #fff; }
+  .topbar, .page-head, #tabs, .noprint, .toasts { display: none !important; }
+  .page { padding: 0; }
+  section[hidden] { display: none !important; }
+  .qrs { grid-template-columns: repeat(3, 1fr); }
+  .qr { border: 1px dashed #bbb; }
+}
+</style>
+</head>
+<body>
+<div id="shell"></div>
+<main class="page">
+  <div class="page-head"><div><h1>Administración</h1><p>Menú, personal y datos del local.</p></div></div>
+  <div class="seg" id="tabs" style="margin-bottom:16px;max-width:100%;overflow-x:auto">
+    <button data-t="productos">Productos</button><button data-t="usuarios">Personal</button><button data-t="negocio">Negocio</button><button data-t="qr">Códigos QR</button><button data-t="respaldo">Respaldo</button>
+  </div>
+
+  <section id="t-productos" class="card" hidden>
+    <div class="toolbar"><div class="chips grow" id="p-cats"></div><input class="input" id="p-q" type="search" placeholder="Buscar producto"><button class="btn btn-primary" id="p-nuevo"></button></div>
+    <div class="scroll-x"><table class="table rtable"><thead><tr><th>Producto</th><th>Categoría</th><th class="r">Precio</th><th>Stock</th><th>En el menú</th><th></th></tr></thead><tbody id="p-body"></tbody></table></div>
+  </section>
+
+  <section id="t-usuarios" class="card" hidden>
+    <div class="toolbar"><p class="muted grow small">Cada persona entra con su usuario. Al crearlo o restablecerlo, se le pedirá elegir su propia contraseña.</p><button class="btn btn-primary" id="u-nuevo"></button></div>
+    <div class="scroll-x"><table class="table rtable"><thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Estado</th><th></th></tr></thead><tbody id="u-body"></tbody></table></div>
+  </section>
+
+  <section id="t-negocio" class="card card-pad" hidden>
+    <form class="form" id="f-neg">
+      <div class="grid-2"><label class="field"><span>Nombre del local</span><input class="input" name="nombre" maxlength="60"></label><label class="field"><span>Eslogan</span><input class="input" name="eslogan" maxlength="80"></label></div>
+      <label class="field"><span>Dirección</span><input class="input" name="direccion" maxlength="160"></label>
+      <div class="grid-2"><label class="field"><span>Teléfono</span><input class="input" name="telefono" maxlength="30"></label><label class="field"><span>WhatsApp (con código de país, ej. 593991234567)</span><input class="input" name="whatsapp" maxlength="20" inputmode="numeric"></label></div>
+      <div class="grid-2"><label class="field"><span>Horario</span><input class="input" name="horario" maxlength="80"></label><label class="field"><span>RUC del local (sale en el comprobante)</span><input class="input" name="ruc" maxlength="13" inputmode="numeric"></label></div>
+      <div class="grid-2"><label class="field"><span>IVA incluido en los precios (%)</span><input class="input" name="iva" type="number" min="0" max="50"></label><label class="field"><span>Número de mesas</span><input class="input" name="mesas" type="number" min="1" max="200"></label></div>
+      <div class="grid-2"><label class="field"><span>Minutos para marcar un pedido como retrasado</span><input class="input" name="limite_cocina_min" type="number" min="1" max="120"></label><label class="field"><span>Sabores de alitas (separados por coma)</span><input class="input" name="sabores" maxlength="300"></label></div>
+      <label class="field"><span>Mensaje al pie del comprobante</span><input class="input" name="pie_ticket" maxlength="200"></label>
+      <label class="switch"><input type="checkbox" name="menu_publico_activo"> Recibir pedidos desde el menú QR y la web</label>
+      <div><button class="btn btn-primary btn-lg">Guardar cambios</button></div>
+    </form>
+  </section>
+
+  <section id="t-qr" hidden>
+    <div class="card card-pad noprint" style="margin-bottom:16px;display:grid;gap:12px">
+      <p class="muted">Imprime un código por mesa. Al escanearlo, el cliente ve el menú y su pedido llega a cocina con el número de mesa. El celular del cliente debe estar conectado al WiFi del local (o usa la dirección pública si publicas el sistema en internet).</p>
+      <div class="row"><label class="field grow"><span>Dirección del sistema</span><input class="input" id="qr-base"></label><button class="btn" id="qr-gen" style="align-self:end">Actualizar</button><button class="btn btn-primary" id="qr-print" style="align-self:end"></button></div>
+    </div>
+    <div class="qrs" id="qrs"></div>
+  </section>
+
+  <section id="t-respaldo" class="card card-pad" hidden>
+    <div class="stack" style="max-width:640px">
+      <h3>Copias de seguridad</h3>
+      <p class="muted">El sistema guarda automáticamente una copia diaria de la base de datos en la carpeta <code>datos/respaldos</code> (se conservan las últimas 14). Además, puedes descargar una copia ahora y guardarla en un USB o en la nube.</p>
+      <div><a class="btn btn-primary btn-lg" href="/api/respaldo" id="bk"></a></div>
+      <p class="small muted">Para restaurar: detén el servidor, reemplaza <code>datos/tito.db</code> por la copia y vuelve a iniciarlo.</p>
+    </div>
+  </section>
+</main>
+
+<script src="/static/js/tito.js"></script>
+<script>
+{
+  const { $, $$, esc, money, icon, api, toast, fallo, modal, confirmar, foto } = T;
+  const CATS = { hamburguesas: 'Hamburguesas', cortes: 'Cortes', alitas: 'Alitas', parrilla: 'Parrilla', promociones: 'Promociones', extras: 'Extras', bebidas: 'Bebidas' };
+  const ROLES = { admin: 'Administrador', cajero: 'Cajero', cocina: 'Cocina', mesero: 'Mesero' };
+  let productos = [], pcat = 'todos', pq = '', yo;
+
+  $('#p-nuevo').innerHTML = icon('plus', 'i-sm') + 'Nuevo producto';
+  $('#u-nuevo').innerHTML = icon('plus', 'i-sm') + 'Nuevo usuario';
+  $('#qr-print').innerHTML = icon('printer', 'i-sm') + 'Imprimir';
+  $('#bk').innerHTML = icon('download') + 'Descargar copia ahora';
+
+  /* ---------- Pestañas (con #hash) ---------- */
+  const TABS = ['productos', 'usuarios', 'negocio', 'qr', 'respaldo'], cargado = {};
+  function tab() {
+    const t = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'productos';
+    $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+    TABS.forEach(x => $('#t-' + x).hidden = x !== t);
+    if (!cargado[t]) { cargado[t] = true; ({ productos: cargarProductos, usuarios: cargarUsuarios, negocio: cargarNegocio, qr: cargarQR }[t] || (() => { }))().catch(fallo); }
+  }
+  $('#tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) location.hash = b.dataset.t; };
+  addEventListener('hashchange', tab);
+
+  /* ---------- Productos ---------- */
+  async function cargarProductos() {
+    productos = (await api('/api/productos')).map(p => ({ ...p, imagen: p.imagen ? '/static/img/' + p.imagen : '' }));
+    $('#p-cats').innerHTML = [['todos', 'Todos'], ...Object.entries(CATS)].map(([k, v]) => `<button class="chip ${k === pcat ? 'on' : ''}" data-c="${k}">${v}</button>`).join('');
+    pintarProductos();
+  }
+  function pintarProductos() {
+    const q = pq.toLowerCase();
+    const ps = productos.filter(p => (pcat === 'todos' || p.categoria === pcat) && (!q || p.nombre.toLowerCase().includes(q)));
+    $('#p-body').innerHTML = ps.length ? ps.map(p => `<tr><td data-l="Producto"><div class="pcell"><span class="thumb">${foto(p)}</span><span><b>${esc(p.nombre)}</b><small>${esc(p.descripcion) || '—'}</small></span></div></td>
+      <td data-l="Categoría">${CATS[p.categoria]}${p.sabores_max ? `<div class="small muted">${p.sabores_min}–${p.sabores_max} sabores</div>` : ''}</td>
+      <td data-l="Precio" class="r"><b>${money(p.precio)}</b></td>
+      <td data-l="Stock">${p.control_stock ? `<span class="badge ${p.stock <= 0 ? 'b-bad' : p.stock <= p.stock_minimo ? 'b-preparando' : 'b-listo'}">${+p.stock} uds</span>` : '<span class="muted small">Sin control</span>'}</td>
+      <td data-l="En el menú"><label class="switch"><input type="checkbox" data-act="${p.id}" ${p.activo ? 'checked' : ''}><span class="small">${p.activo ? 'Visible' : 'Oculto'}</span></label></td>
+      <td class="tight"><button class="btn btn-sm" data-ed="${p.id}">${icon('edit', 'i-sm')}Editar</button></td></tr>`).join('')
+      : `<tr><td colspan="6"><div class="empty">${icon('search')}<strong>Sin productos</strong></div></td></tr>`;
+  }
+  $('#p-cats').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; pcat = b.dataset.c; $$('#p-cats .chip').forEach(x => x.classList.toggle('on', x === b)); pintarProductos(); };
+  $('#p-q').oninput = e => { pq = e.target.value; pintarProductos(); };
+  $('#p-body').onchange = async e => {
+    const c = e.target.closest('[data-act]'); if (!c) return;
+    try { await api('/api/productos/' + c.dataset.act, { method: 'PATCH', body: { activo: c.checked } }); toast(c.checked ? 'Producto visible en el menú' : 'Producto oculto del menú'); cargarProductos(); } catch (er) { fallo(er); }
+  };
+  $('#p-body').onclick = e => { const b = e.target.closest('[data-ed]'); if (b) editarProducto(productos.find(p => p.id === +b.dataset.ed)); };
+  $('#p-nuevo').onclick = () => editarProducto(null);
+
+  function editarProducto(p) {
+    const n = !p; p = p || { nombre: '', descripcion: '', precio: '', categoria: pcat === 'todos' ? 'hamburguesas' : pcat, activo: 1, piezas: 0, sabores_min: 0, sabores_max: 0, control_stock: 0, stock_minimo: 0 };
+    const d = modal({
+      titulo: n ? 'Nuevo producto' : 'Editar producto', ancho: true,
+      cuerpo: `<div class="grid-2" style="align-items:start">
+        <div class="stack">
+          <label class="field"><span>Nombre</span><input class="input" id="e-nom" maxlength="80" value="${esc(p.nombre)}"></label>
+          <label class="field"><span>Descripción</span><textarea class="textarea" id="e-desc" maxlength="300">${esc(p.descripcion)}</textarea></label>
+          <div class="grid-2"><label class="field"><span>Precio (con IVA)</span><input class="input num" id="e-pre" type="number" step="0.05" min="0" value="${p.precio}"></label>
+          <label class="field"><span>Categoría</span><select class="select" id="e-cat">${Object.entries(CATS).map(([k, v]) => `<option value="${k}" ${k === p.categoria ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
+          <fieldset class="card card-pad stack" style="gap:10px;margin:0"><legend class="label" style="padding:0 6px">Sabores (alitas)</legend>
+            <div class="grid-2"><label class="field"><span>Mínimo</span><input class="input" id="e-smin" type="number" min="0" max="10" value="${p.sabores_min}"></label><label class="field"><span>Máximo (0 = no pide sabores)</span><input class="input" id="e-smax" type="number" min="0" max="10" value="${p.sabores_max}"></label></div>
+            <label class="field"><span>Piezas</span><input class="input" id="e-pz" type="number" min="0" value="${p.piezas}"></label></fieldset>
+        </div>
+        <div class="stack">
+          <div class="imgprev" id="e-img">${foto(p)}</div>
+          ${n ? '<p class="small muted">Guarda el producto para poder subir su foto.</p>' : `<label class="btn"><input type="file" id="e-file" accept="image/jpeg,image/png,image/webp" hidden>${icon('image', 'i-sm')}Cambiar foto</label>`}
+          <label class="switch"><input type="checkbox" id="e-act" ${p.activo ? 'checked' : ''}>Visible en el menú</label>
+          <label class="switch"><input type="checkbox" id="e-stk" ${p.control_stock ? 'checked' : ''}>Controlar inventario</label>
+          <label class="field" id="e-min-w" ${p.control_stock ? '' : 'hidden'}><span>Avisar cuando queden menos de</span><input class="input" id="e-min" type="number" min="0" value="${p.stock_minimo}"></label>
+          <p class="small muted">Con inventario activo, el producto se muestra como agotado cuando el stock llega a 0. Las entradas se registran en Inventario.</p>
+        </div></div>`,
+      pie: `${n ? '' : `<button class="btn btn-danger" id="e-del" style="flex:0 1 auto">${icon('trash', 'i-sm')}Eliminar</button>`}<button class="btn" data-x>Cancelar</button><button class="btn btn-primary" id="e-ok">Guardar</button>`,
+    });
+    $('#e-stk', d).onchange = e => $('#e-min-w', d).hidden = !e.target.checked;
+    $('#e-file', d) && ($('#e-file', d).onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      const fd = new FormData(); fd.append('imagen', f);
+      try { const r = await api(`/api/productos/${p.id}/imagen`, { method: 'POST', raw: fd }); $('#e-img', d).innerHTML = `<img src="${esc(r.imagen)}" alt="">`; toast('Foto actualizada'); cargarProductos(); } catch (er) { fallo(er); }
+    });
+    $('#e-ok', d).onclick = async () => {
+      const body = { nombre: $('#e-nom', d).value, descripcion: $('#e-desc', d).value, precio: $('#e-pre', d).value, categoria: $('#e-cat', d).value,
+        sabores_min: +$('#e-smin', d).value, sabores_max: +$('#e-smax', d).value, piezas: +$('#e-pz', d).value, activo: $('#e-act', d).checked,
+        control_stock: $('#e-stk', d).checked, stock_minimo: +$('#e-min', d).value };
+      if (body.sabores_max && !body.sabores_min) body.sabores_min = 1;
+      try { await api(n ? '/api/productos' : '/api/productos/' + p.id, { method: n ? 'POST' : 'PATCH', body }); d.close(); toast(n ? 'Producto creado' : 'Cambios guardados'); cargarProductos(); } catch (er) { fallo(er); }
+    };
+    $('#e-del', d) && ($('#e-del', d).onclick = async () => {
+      if (!await confirmar('Eliminar producto', `¿Eliminar "${p.nombre}"? Si ya tiene ventas, se ocultará del menú para conservar el historial.`, { ok: 'Eliminar', peligro: true })) return;
+      try { const r = await api('/api/productos/' + p.id, { method: 'DELETE' }); d.close(); toast(r.archivado ? 'Tenía ventas: quedó oculto del menú' : 'Producto eliminado'); cargarProductos(); } catch (er) { fallo(er); }
+    });
+  }
+
+  /* ---------- Personal ---------- */
+  async function cargarUsuarios() {
+    const us = await api('/api/usuarios');
+    $('#u-body').innerHTML = us.map(u => `<tr><td data-l="Nombre"><b>${esc(u.nombre)}</b></td><td data-l="Usuario"><code>${esc(u.usuario)}</code></td><td data-l="Rol">${ROLES[u.rol]}</td>
+      <td data-l="Estado">${u.activo ? '<span class="badge b-listo">Activo</span>' : '<span class="badge">Inactivo</span>'}</td>
+      <td class="tight"><div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn btn-sm" data-ue='${esc(JSON.stringify(u))}'>${icon('edit', 'i-sm')}Editar</button><button class="btn btn-sm" data-ur="${u.id}" data-n="${esc(u.nombre)}">${icon('key', 'i-sm')}Restablecer</button></div></td></tr>`).join('');
+  }
+  $('#u-nuevo').onclick = () => {
+    const d = modal({
+      titulo: 'Nuevo usuario',
+      cuerpo: `<label class="field"><span>Nombre</span><input class="input" id="n-nom" maxlength="60" placeholder="Ej.: María López"></label>
+        <div class="grid-2"><label class="field"><span>Usuario</span><input class="input" id="n-us" maxlength="40" autocapitalize="none" placeholder="Ej.: maria"></label>
+        <label class="field"><span>Rol</span><select class="select" id="n-rol">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${k === 'mesero' ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
+        <label class="field"><span>Contraseña temporal</span><input class="input" id="n-cl" minlength="8" autocomplete="new-password"></label>
+        <p class="small muted">Entrégasela en persona. Al primer ingreso deberá crear su propia contraseña.<br><b>Cajero:</b> caja, mesas, cocina e inventario · <b>Mesero:</b> mesas · <b>Cocina:</b> pantalla de cocina · <b>Administrador:</b> todo.</p>`,
+      pie: `<button class="btn" data-x>Cancelar</button><button class="btn btn-primary" id="n-ok">Crear usuario</button>`,
+    });
+    $('#n-cl', d).value = Math.random().toString(36).slice(2, 6) + '-' + Math.random().toString(36).slice(2, 6);
+    $('#n-ok', d).onclick = async () => {
+      try { await api('/api/usuarios', { method: 'POST', body: { nombre: $('#n-nom', d).value, usuario: $('#n-us', d).value, rol: $('#n-rol', d).value, clave: $('#n-cl', d).value } }); d.close(); toast('Usuario creado'); cargarUsuarios(); } catch (er) { fallo(er); }
+    };
+  };
+  $('#u-body').onclick = async e => {
+    const ed = e.target.closest('[data-ue]'), rs = e.target.closest('[data-ur]');
+    if (ed) {
+      const u = JSON.parse(ed.dataset.ue);
+      const d = modal({
+        titulo: 'Editar ' + esc(u.usuario),
+        cuerpo: `<label class="field"><span>Nombre</span><input class="input" id="x-nom" value="${esc(u.nombre)}" maxlength="60"></label>
+          <label class="field"><span>Rol</span><select class="select" id="x-rol">${Object.entries(ROLES).map(([k, v]) => `<option value="${k}" ${k === u.rol ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+          <label class="switch"><input type="checkbox" id="x-act" ${u.activo ? 'checked' : ''}>Puede ingresar al sistema</label>`,
+        pie: `<button class="btn" data-x>Cancelar</button><button class="btn btn-primary" id="x-ok">Guardar</button>`,
+      });
+      $('#x-ok', d).onclick = async () => {
+        try { await api('/api/usuarios/' + u.id, { method: 'PATCH', body: { nombre: $('#x-nom', d).value, rol: $('#x-rol', d).value, activo: $('#x-act', d).checked } }); d.close(); toast('Usuario actualizado'); cargarUsuarios(); } catch (er) { fallo(er); }
+      };
+    }
+    if (rs) {
+      const clave = await confirmar('Restablecer contraseña', `Escribe una contraseña temporal para ${rs.dataset.n}. Deberá cambiarla al ingresar.`, { ok: 'Restablecer', pedir: 'Contraseña temporal (mínimo 8 caracteres)' });
+      if (!clave) return;
+      try { await api('/api/usuarios/' + rs.dataset.ur, { method: 'PATCH', body: { clave } }); toast('Contraseña restablecida'); } catch (er) { fallo(er); }
+    }
+  };
+
+  /* ---------- Negocio ---------- */
+  async function cargarNegocio() {
+    const a = await api('/api/ajustes'), f = $('#f-neg');
+    [...f.elements].forEach(el => { if (!el.name) return; el.type === 'checkbox' ? el.checked = a[el.name] === '1' : el.value = a[el.name] ?? ''; });
+  }
+  $('#f-neg').onsubmit = async e => {
+    e.preventDefault();
+    const body = {};
+    [...e.target.elements].forEach(el => { if (el.name) body[el.name] = el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value; });
+    try { await api('/api/ajustes', { method: 'PUT', body }); toast('Datos del negocio guardados'); cargado.qr = false; } catch (er) { fallo(er); }
+  };
+
+  /* ---------- Códigos QR ---------- */
+  async function cargarQR() {
+    const base = $('#qr-base').value.trim();
+    const r = await api('/api/qr' + (base ? '?base=' + encodeURIComponent(base) : ''));
+    $('#qr-base').value = r.base;
+    $('#qrs').innerHTML = r.qr_disponible ? r.mesas.map(m => `<div class="qr">${m.svg}<b>Mesa ${m.mesa}</b><span style="font-weight:600">Escanea y pide desde aquí</span><small>${esc(m.url)}</small></div>`).join('')
+      : `<div class="empty card" style="grid-column:1/-1">${icon('qr')}<strong>Falta instalar el generador de códigos QR</strong><span>En la computadora del servidor ejecuta: <code>pip install segno</code> y vuelve a iniciar el sistema.</span></div>`;
+  }
+  $('#qr-gen').onclick = () => cargarQR().catch(fallo);
+  $('#qr-print').onclick = () => print();
+
+  (async () => {
+    try { yo = await T.shell(); tab(); } catch (e) { fallo(e); }
+  })();
+}
+</script>
+</body>
+</html>

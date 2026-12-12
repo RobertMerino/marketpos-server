@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#12100e">
+<link rel="icon" href="/static/img/icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/css/tito.css">
+<title>Cocina · TITO BURGER</title>
+<style>
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 16px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.stat b { font-family: var(--display); font-size: 34px; line-height: 1; }
+.stat span { color: var(--mute); font-size: 13px; font-weight: 600; }
+.stat.nuevo b { color: var(--info); } .stat.preparando b { color: var(--warn); } .stat.listo b { color: var(--ok); } .stat.tarde b { color: var(--bad); }
+.board { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; margin-top: 16px; align-items: start; }
+.order { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; border-top: 5px solid var(--info); }
+.order.preparando { border-top-color: var(--warn); }
+.order.listo { border-top-color: var(--ok); }
+.order.tarde { border-color: rgba(240, 83, 63, .7); box-shadow: 0 0 0 1px rgba(240, 83, 63, .5), 0 0 30px rgba(240, 83, 63, .15); }
+.order.fresh { animation: fresh 1.2s ease-out 3; }
+@keyframes fresh { 50% { box-shadow: 0 0 0 4px rgba(90, 169, 255, .5); } }
+.oh { padding: 12px 16px 10px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; }
+.oh .num { font-family: var(--display); font-size: 30px; line-height: 1; }
+.oh .who { font-weight: 700; font-size: 16px; }
+.oh .src { color: var(--mute); font-size: 12px; grid-column: 1; }
+.timer { grid-row: 1 / span 2; grid-column: 2; text-align: end; }
+.timer b { display: block; font-family: var(--display); font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
+.timer small { font-size: 11px; color: var(--mute); }
+.order.tarde .timer b { color: var(--bad); }
+.its { list-style: none; margin: 0; padding: 6px 16px 10px; border-top: 1px solid var(--line); flex: 1; }
+.its li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.its li:last-child { border-bottom: 0; }
+.its .q { font-family: var(--display); font-size: 24px; line-height: 1; color: var(--ember-2); }
+.its .nm { font-weight: 700; font-size: 16px; line-height: 1.25; }
+.its .sb { display: block; font-size: 13px; color: var(--warn); font-weight: 600; margin-top: 2px; }
+.its .nt { display: block; font-size: 13px; color: #ffb3a8; font-weight: 600; margin-top: 2px; }
+.onote { margin: 0 16px 10px; padding: 8px 12px; background: var(--warn-soft); color: var(--warn); border-radius: 10px; font-size: 13px; font-weight: 600; }
+.oa { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; padding: 10px 12px 12px; border-top: 1px solid var(--line); }
+.oa .btn-lg { font-size: 17px; }
+.done { margin-top: 26px; }
+.done summary { cursor: pointer; font-weight: 700; color: var(--ink-2); padding: 8px 0; }
+@media (max-width: 640px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<div id="shell"></div>
+<main class="page">
+  <div class="page-head">
+    <div><h1>Cocina</h1><p id="sub">Los pedidos aparecen solos. Toca el botón grande para avanzar cada uno.</p></div>
+    <div class="row">
+      <div class="seg" id="filtro"><button data-f="todos" class="on">Todos</button><button data-f="nuevo">Nuevos</button><button data-f="preparando">Preparando</button><button data-f="listo">Listos</button></div>
+      <button class="btn icon-btn" id="sonido" title="Sonido"></button>
+      <button class="btn icon-btn" id="pantalla" title="Pantalla completa"></button>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat nuevo"><span>Nuevos</span><b id="s-nuevo">0</b></div>
+    <div class="stat preparando"><span>Preparando</span><b id="s-preparando">0</b></div>
+    <div class="stat listo"><span>Listos</span><b id="s-listo">0</b></div>
+    <div class="stat tarde"><span>Retrasados</span><b id="s-tarde">0</b></div>
+  </div>
+  <div class="board" id="board"><div class="loading" style="grid-column:1/-1"><div class="spinner"></div></div></div>
+  <details class="done" id="done"><summary>Entregados hoy</summary><div class="card scroll-x"><table class="table"><thead><tr><th>#</th><th>Pedido</th><th>Productos</th><th class="r">Tiempo en cocina</th><th class="r">Entregado</th></tr></thead><tbody id="done-b"></tbody></table></div></details>
+</main>
+
+<script src="/static/js/tito.js"></script>
+<script>
+{
+  const { $, $$, esc, icon, api, toast, fallo, confirmar, pad, reloj, segundosDesde, etiquetaPedido } = T;
+  let pedidos = [], filtro = 'todos', limite = 15 * 60, vistos = null, avisados = new Set();
+  let sonido = (() => { try { return localStorage.getItem('tito_sonido') !== '0'; } catch (e) { return true; } })();
+
+  const pintarSonido = () => { $('#sonido').innerHTML = icon(sonido ? 'bell' : 'bellOff'); $('#sonido').classList.toggle('btn-primary', sonido); };
+  $('#sonido').onclick = () => { sonido = !sonido; try { localStorage.setItem('tito_sonido', sonido ? '1' : '0'); } catch (e) { } pintarSonido(); if (sonido) T.beep(1); };
+  $('#pantalla').innerHTML = icon('eye');
+  $('#pantalla').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => { });
+  pintarSonido();
+
+  const desdeInicio = p => segundosDesde(p.creado);
+  const tarde = p => p.estado !== 'listo' && desdeInicio(p) > limite;
+  const ACCION = { nuevo: ['preparando', 'Empezar', 'btn-primary', 'play'], preparando: ['listo', 'Marcar listo', 'btn-ok', 'check'], listo: ['entregado', 'Entregado', '', 'tray'] };
+  const ATRAS = { preparando: 'nuevo', listo: 'preparando' };
+
+  function card(p) {
+    const [sig, txt, cls, ico] = ACCION[p.estado];
+    const seg = p.estado === 'listo' && p.listo_en ? Math.max(0, Math.floor((new Date(p.listo_en) - new Date(p.creado)) / 1000)) : desdeInicio(p);
+    return `<article class="order ${p.estado} ${tarde(p) ? 'tarde' : ''}" data-id="${p.id}">
+      <div class="oh"><span class="num">#${pad(p.numero)}</span><div class="timer"><b data-t="${p.id}">${reloj(seg)}</b><small>${p.estado === 'listo' ? 'tardó' : T.hora(p.creado)}</small></div>
+        <span class="who">${esc(etiquetaPedido(p))}</span><span class="src">${T.FUENTE[p.fuente] || ''}${p.atendio ? ' · ' + esc(p.atendio) : ''} · ${T.badgeEstado(p.estado)}</span></div>
+      <ul class="its">${p.items.map(it => `<li><span class="q">${it.cantidad}</span><span><span class="nm">${esc(it.nombre)}</span>${it.sabores ? `<span class="sb">${esc(it.sabores)}</span>` : ''}${it.nota ? `<span class="nt">${esc(it.nota)}</span>` : ''}</span></li>`).join('')}</ul>
+      ${p.notas ? `<div class="onote">${esc(p.notas)}</div>` : ''}
+      <div class="oa"><button class="btn btn-lg ${cls}" data-go="${sig}">${icon(ico)}${txt}</button>
+        ${ATRAS[p.estado] ? `<button class="btn btn-lg icon-btn" data-go="${ATRAS[p.estado]}" title="Regresar al estado anterior" aria-label="Regresar">${icon('undo')}</button>` : ''}
+        ${p.venta_id ? '' : `<button class="btn btn-lg icon-btn btn-danger" data-rechazar title="Rechazar pedido" aria-label="Rechazar">${icon('x')}</button>`}</div>
+    </article>`;
+  }
+
+  function pintar() {
+    const lista = pedidos.filter(p => filtro === 'todos' || p.estado === filtro);
+    // primero lo urgente: retrasados, luego nuevos/preparando por antigüedad, al final los listos
+    const peso = p => (p.estado === 'listo' ? 2 : 0) - (tarde(p) ? 1 : 0);
+    lista.sort((a, b) => peso(a) - peso(b) || new Date(a.creado) - new Date(b.creado));
+    $('#board').innerHTML = lista.length ? lista.map(card).join('')
+      : `<div class="empty card" style="grid-column:1/-1">${icon('chef')}<strong>Cocina al día</strong><span>No hay pedidos ${filtro === 'todos' ? 'pendientes' : 'en este estado'}. Los nuevos sonarán al llegar.</span></div>`;
+    ['nuevo', 'preparando', 'listo'].forEach(e => $('#s-' + e).textContent = pedidos.filter(p => p.estado === e).length);
+    $('#s-tarde').textContent = pedidos.filter(tarde).length;
+    if (vistos) pedidos.filter(p => !vistos.has(p.id)).forEach(p => $(`.order[data-id="${p.id}"]`)?.classList.add('fresh'));
+  }
+
+  async function cargar() {
+    const nuevos = await api('/api/pedidos?vista=activos');
+    if (vistos) {
+      const llegaron = nuevos.filter(p => !vistos.has(p.id));
+      if (llegaron.length) { if (sonido) T.beep(3, 988); toast(llegaron.length === 1 ? `Nuevo pedido #${pad(llegaron[0].numero)} · ${etiquetaPedido(llegaron[0])}` : `${llegaron.length} pedidos nuevos`); }
+    }
+    const firma = JSON.stringify(nuevos.map(p => [p.id, p.estado, p.items.length, p.total]));
+    const cambio = firma !== cargar.firma;
+    cargar.firma = firma;
+    pedidos = nuevos;
+    if (cambio) pintar();
+    vistos = new Set(nuevos.map(p => p.id));
+  }
+
+  async function cargarEntregados() {
+    const ps = await api('/api/pedidos?vista=entregados_hoy');
+    $('#done-b').innerHTML = ps.length ? ps.map(p => `<tr><td>#${pad(p.numero)}</td><td>${esc(etiquetaPedido(p))}</td><td>${esc(p.items.map(i => i.cantidad + '× ' + i.nombre).join(', '))}</td>
+      <td class="r">${p.listo_en ? reloj(Math.max(0, Math.floor((new Date(p.listo_en) - new Date(p.creado)) / 1000))) : '—'}</td><td class="r">${p.entregado_en ? T.hora(p.entregado_en) : '—'}</td></tr>`).join('')
+      : '<tr><td colspan="5" class="muted">Todavía no hay pedidos entregados hoy.</td></tr>';
+  }
+  $('#done').ontoggle = () => $('#done').open && cargarEntregados().catch(fallo);
+
+  // Temporizadores sin volver a dibujar todo
+  setInterval(() => {
+    pedidos.forEach(p => {
+      if (p.estado === 'listo') return;
+      const el = $(`[data-t="${p.id}"]`); if (el) el.textContent = reloj(desdeInicio(p));
+      if (tarde(p)) {
+        const card = el?.closest('.order'); if (card && !card.classList.contains('tarde')) { card.classList.add('tarde'); $('#s-tarde').textContent = pedidos.filter(tarde).length; }
+        if (!avisados.has(p.id)) { avisados.add(p.id); if (sonido) T.beep(2, 440); toast(`Pedido #${pad(p.numero)} lleva más de ${limite / 60} min`, 'bad', 5000); }
+      }
+    });
+  }, 1000);
+
+  $('#board').onclick = async e => {
+    const card = e.target.closest('.order'); if (!card) return;
+    const id = +card.dataset.id, go = e.target.closest('[data-go]'), rej = e.target.closest('[data-rechazar]');
+    try {
+      if (go) {
+        go.disabled = true;
+        await api('/api/pedidos/' + id, { method: 'PATCH', body: { estado: go.dataset.go } });
+        if (go.dataset.go === 'listo' && sonido) T.beep(1, 660);
+      }
+      if (rej) {
+        const motivo = await confirmar('Rechazar pedido', 'El pedido se cancelará y caja verá el motivo.', { ok: 'Rechazar', peligro: true, pedir: 'Motivo (ej.: sin ingredientes)' });
+        if (!motivo) return;
+        await api(`/api/pedidos/${id}/cancelar`, { method: 'POST', body: { motivo } });
+        toast('Pedido rechazado');
+      }
+      cargar.firma = ''; await cargar();
+    } catch (er) { fallo(er); cargar.firma = ''; cargar(); }
+  };
+  $('#filtro').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; filtro = b.dataset.f; $$('#filtro button').forEach(x => x.classList.toggle('on', x === b)); pintar(); };
+
+  (async () => {
+    try {
+      await T.shell();
+      const m = await api('/api/menu');
+      limite = (m.limite_cocina_min || 15) * 60;
+      $('#sub').textContent = `Los pedidos aparecen solos. Se marcan en rojo al pasar ${m.limite_cocina_min} min.`;
+      T.cada(3000, cargar);
+    } catch (e) { fallo(e); }
+  })();
+}
+</script>
+</body>
+</html>

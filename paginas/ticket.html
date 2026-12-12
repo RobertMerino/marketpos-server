@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/static/img/icono.svg" type="image/svg+xml">
+<title>Comprobante · TITO BURGER</title>
+<style>
+@page { size: 80mm auto; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #e9e4de; font: 12px/1.45 "Courier New", ui-monospace, Menlo, Consolas, monospace; color: #111; }
+.bar { display: flex; gap: 8px; justify-content: center; padding: 14px; font-family: system-ui, sans-serif; }
+.bar button, .bar a { font: 600 14px system-ui, sans-serif; padding: 10px 18px; border-radius: 10px; border: 0; cursor: pointer; background: #1e1915; color: #fff; text-decoration: none; }
+.bar a { background: #fff; color: #1e1915; border: 1px solid #ccc; }
+.paper { width: 80mm; margin: 0 auto 30px; background: #fff; padding: 6mm 5mm 8mm; box-shadow: 0 6px 24px rgba(0,0,0,.15); }
+.c { text-align: center; }
+.big { font: 800 20px/1.1 system-ui, "Arial Narrow", sans-serif; letter-spacing: .06em; }
+hr { border: 0; border-top: 1px dashed #000; margin: 8px 0; }
+.r { display: flex; justify-content: space-between; gap: 8px; }
+.r span:last-child { text-align: right; white-space: nowrap; }
+.it { margin: 3px 0; }
+.it small { display: block; padding-left: 12px; color: #444; }
+.tot { font-weight: 800; font-size: 16px; }
+.anul { border: 2px solid #000; text-align: center; font-weight: 800; padding: 4px; margin: 6px 0; font-size: 14px; }
+@media print { body { background: #fff; } .bar { display: none; } .paper { box-shadow: none; margin: 0; width: auto; } }
+</style>
+</head>
+<body>
+<div class="bar"><button onclick="print()">Imprimir</button><a href="#" onclick="window.close();return false">Cerrar</a></div>
+<div class="paper" id="t">Cargando…</div>
+<script src="/static/js/tito.js"></script>
+<script>
+{
+  const { esc, money, pad } = T;
+  const id = location.pathname.split('/').pop();
+  T.api('/api/ventas/' + id).then(v => {
+    const n = v.negocio, items = v.pedidos.flatMap(p => p.items);
+    document.title = `Comprobante ${pad(v.numero, 6)} · ${n.nombre}`;
+    document.getElementById('t').innerHTML = `
+      <div class="c"><div class="big">${esc(n.nombre)}</div>${n.eslogan ? `<div>${esc(n.eslogan)}</div>` : ''}<div>${esc(n.direccion)}</div>${n.telefono ? `<div>Tel. ${esc(n.telefono)}</div>` : ''}${n.ruc ? `<div>RUC ${esc(n.ruc)}</div>` : ''}</div>
+      <hr><div class="c"><b>COMPROBANTE DE VENTA N.º ${pad(v.numero, 6)}</b></div>
+      ${v.anulada ? `<div class="anul">ANULADO<br><small>${esc(v.anulada_motivo)}</small></div>` : ''}
+      <div class="r"><span>Fecha</span><span>${T.fecha(v.creado)} ${T.hora(v.creado)}</span></div>
+      <div class="r"><span>Pedido</span><span>${v.tipo === 'mesa' ? 'Mesa ' + v.mesa : esc(v.tipo_nombre)} · #${v.pedidos.map(p => pad(p.numero)).join(', #')}</span></div>
+      <div class="r"><span>Atendió</span><span>${esc(v.cajero || '')}</span></div>
+      <hr><div class="r"><span>Cliente</span><span>${esc(v.cliente_nombre)}</span></div>
+      <div class="r"><span>C.I./RUC</span><span>${esc(v.identificacion)}</span></div>
+      ${v.cliente_direccion ? `<div class="r"><span>Dirección</span><span>${esc(v.cliente_direccion)}</span></div>` : ''}
+      ${v.email ? `<div class="r"><span>Correo</span><span>${esc(v.email)}</span></div>` : ''}
+      <hr>${items.map(i => `<div class="it"><div class="r"><span>${i.cantidad} x ${esc(i.nombre)}</span><span>${money(i.precio * i.cantidad)}</span></div>${i.sabores ? `<small>${esc(i.sabores)}</small>` : ''}</div>`).join('')}
+      <hr><div class="r"><span>Subtotal</span><span>${money(v.subtotal)}</span></div>
+      ${v.descuento ? `<div class="r"><span>Descuento ${+v.descuento_pct}%</span><span>-${money(v.descuento)}</span></div>` : ''}
+      ${v.iva_pct ? `<div class="r"><span>Base imponible</span><span>${money(v.base)}</span></div><div class="r"><span>IVA ${+v.iva_pct}%</span><span>${money(v.iva)}</span></div>` : ''}
+      <div class="r tot"><span>TOTAL</span><span>${money(v.total)}</span></div>
+      <hr><div class="r"><span>${esc(v.metodo_nombre)}</span><span>${money(v.recibido)}</span></div>
+      ${v.metodo === 'efectivo' ? `<div class="r"><span>Cambio</span><span>${money(v.cambio)}</span></div>` : ''}
+      ${v.referencia ? `<div class="r"><span>Ref.</span><span>${esc(v.referencia)}</span></div>` : ''}
+      <hr><div class="c">${esc(n.pie_ticket)}</div>`;
+    if (new URLSearchParams(location.search).get('imprimir')) setTimeout(() => print(), 300);
+  }).catch(e => { document.getElementById('t').textContent = e.message; });
+}
+</script>
+</body>
+</html>

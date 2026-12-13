@@ -84,6 +84,23 @@ Configura estas variables de entorno en el servicio:
 
 Comando de inicio: `python server.py` (el servidor usa el puerto que indique la variable `PORT`).
 
+## Instalar como app en celulares y PC
+
+Cada pantalla se puede instalar como una app con su propio ícono:
+
+| App | Se instala desde | Para quién |
+|---|---|---|
+| Tito Mesero | `/mesero` | Celular de cada mesero |
+| Tito Cocina | `/cocina` | Tablet o pantalla de cocina |
+| Tito Caja | `/panel` | Computadora de caja / administrador |
+| Tito Restaurant | `/menu` | Clientes |
+
+- **Android (Chrome):** abre la pantalla y toca **Instalar** (o menú ⋮ → *Instalar app*).
+- **iPhone (Safari):** botón Compartir → *Agregar a inicio*.
+- **PC (Chrome o Edge):** ícono de instalar en la barra de direcciones.
+
+La instalación completa necesita una dirección **https** (por ejemplo la de Render). Con la dirección del WiFi del local (`http://192.168…`) el teléfono crea un acceso directo que igual abre el sistema.
+
 ## Seguridad
 
 - Las contraseñas se guardan **cifradas** (hash) en la base de datos. Nunca están en el código de las páginas.

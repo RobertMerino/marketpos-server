@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#12100e">
 <link rel="icon" href="/static/img/icono.png" type="image/png">
+<link rel="manifest" href="/static/app/cliente.json">
+<link rel="apple-touch-icon" href="/static/app/apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/static/css/tito.css">
@@ -75,7 +79,7 @@ footer a { color: var(--ink-2); }
 </head>
 <body>
 <header class="hero">
-  <div class="hero-top"><a class="btn btn-sm btn-ghost" href="/">Inicio</a><a class="btn btn-sm" id="seg" hidden></a></div>
+  <div class="hero-top"><a class="btn btn-sm btn-ghost" href="/">Inicio</a><span class="row" style="gap:6px"><button class="btn btn-sm" id="inst"></button><a class="btn btn-sm" id="seg" hidden></a></span></div>
   <img class="seal" src="/static/img/logo.png" alt="Tito Restaurant">
   <h1 id="h-nombre" class="sr">Tito Restaurant</h1>
   <div class="info" id="h-info"></div>
@@ -103,6 +107,7 @@ footer a { color: var(--ink-2); }
   cart.lineas = store.get('tito_carrito') || [];
 
   const FOTO = { hamburguesas: 'hamburguesa-carbon', especialidades: 'cortes', asados: 'pollo-parrilla', antojitos: 'costillas-bbq', alitas: 'alitas', limonadas: 'limonadas' };
+  T.botonInstalar($('#inst'), 'Instalar');
   const DIAS = ['', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 
   function pintarModo() {

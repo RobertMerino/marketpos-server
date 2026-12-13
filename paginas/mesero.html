@@ -7,7 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="/static/img/icono.png" type="image/png">
-<link rel="apple-touch-icon" href="/static/img/icono.png">
+<link rel="manifest" href="/static/app/mesero.json">
+<link rel="apple-touch-icon" href="/static/app/apple-180.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/static/css/tito.css">
@@ -182,9 +184,11 @@ body { padding-bottom: calc(86px + env(safe-area-inset-bottom)); -webkit-tap-hig
       titulo: esc(yo.nombre),
       cuerpo: `<p class="muted">${esc(yo.rol_nombre)}</p>
         ${yo.rol !== 'mesero' ? `<a class="btn btn-lg" href="/panel">${icon('menu')}Panel de inicio</a>` : ''}
+        <button class="btn btn-lg btn-primary" id="u-in"></button>
         <button class="btn btn-lg" id="u-cl">${icon('key')}Cambiar contraseña</button>
         <button class="btn btn-lg btn-danger" id="u-out">${icon('logout')}Cerrar sesión</button>`,
     });
+    T.botonInstalar($('#u-in', d), 'Instalar app del mesero');
     $('#u-cl', d).onclick = () => { d.close(); T.cambiarClave(); };
     $('#u-out', d).onclick = async () => { await api('/api/logout', { method: 'POST', body: {} }).catch(() => { }); location.href = '/login'; };
   };

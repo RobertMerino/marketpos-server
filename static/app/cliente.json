@@ -1,0 +1,31 @@
+{
+ "id": "/menu",
+ "name": "Tito Restaurant",
+ "short_name": "Tito",
+ "description": "Menú, pedidos para llevar y a domicilio, y seguimiento.",
+ "lang": "es-EC",
+ "start_url": "/menu",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#12100e",
+ "theme_color": "#12100e",
+ "icons": [
+  {
+   "src": "/static/app/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/static/app/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/static/app/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

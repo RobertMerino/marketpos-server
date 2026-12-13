@@ -1,0 +1,31 @@
+{
+ "id": "/mesero",
+ "name": "Tito Mesero",
+ "short_name": "Mesero",
+ "description": "Mesas, toma de pedidos y platos listos para servir.",
+ "lang": "es-EC",
+ "start_url": "/mesero",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#12100e",
+ "theme_color": "#12100e",
+ "icons": [
+  {
+   "src": "/static/app/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/static/app/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/static/app/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

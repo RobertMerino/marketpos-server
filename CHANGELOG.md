@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 2.4.0 · Diciembre 2026
+
+- **App instalable (PWA)**: se instala desde el navegador en Android, iPhone y PC, con ícono propio y a pantalla completa. Hay cuatro apps: *Tito Mesero*, *Tito Cocina*, *Tito Caja* y *Tito Restaurant* (clientes). Botón **Instalar** en el panel, la app del mesero, cocina y el menú.
+- Pantalla de **sin conexión** cuando el teléfono pierde el WiFi o el servidor está apagado; se recarga sola al volver la conexión.
+
 ## 2.3.0 · Diciembre 2026
 
 - **Módulos separados**: el administrador y el cajero entran a un **panel de inicio** con una tarjeta por módulo (Caja, Mesero, Cocina, Inventario, Reportes, Administración) y datos en vivo. Cada módulo se abre como pantalla propia, sin las pestañas de los demás; el botón ← vuelve al panel. Cada tarjeta permite copiar el enlace para abrirlo en otro dispositivo.

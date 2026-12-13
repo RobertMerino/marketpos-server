@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#12100e">
 <link rel="icon" href="/static/img/icono.png" type="image/png">
+<link rel="manifest" href="/static/app/caja.json">
+<link rel="apple-touch-icon" href="/static/app/apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/static/css/tito.css">
@@ -33,7 +37,7 @@
 <body>
 <div id="shell"></div>
 <main class="page">
-  <div class="hello"><div><h1 id="saludo">Hola</h1><p id="fecha"></p></div><a class="btn" href="/menu" target="_blank" rel="noopener" id="vermenu"></a></div>
+  <div class="hello"><div><h1 id="saludo">Hola</h1><p id="fecha"></p></div><div class="row"><button class="btn btn-primary" id="inst"></button><a class="btn" href="/menu" target="_blank" rel="noopener" id="vermenu"></a></div></div>
   <div class="kpis" id="kpis"></div>
   <div class="mods" id="mods"></div>
   <div class="hint" id="hint"></div>
@@ -44,6 +48,7 @@
 {
   const { $, esc, money, icon, api, toast } = T;
   let yo, datos = {};
+  T.botonInstalar($('#inst'), 'Instalar Tito Caja');
   $('#vermenu').innerHTML = icon('eye', 'i-sm') + 'Ver menú de clientes';
   $('#hint').innerHTML = icon('alert') + `<span>Cada módulo funciona por separado. Ábrelo en el equipo donde se usa: <b>Cocina</b> en la tablet de cocina, <b>Mesero</b> en el celular de cada mesero y <b>Caja</b> en la computadora del mostrador. Con el botón de copiar tienes el enlace para abrirlo en otro dispositivo de la misma red.</span>`;
 

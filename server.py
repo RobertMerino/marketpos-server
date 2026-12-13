@@ -403,6 +403,19 @@ def menu_qr():
     return pagina("menu.html")
 
 
+@app.route("/sw.js")
+def service_worker():
+    # Debe servirse desde la raíz para controlar todas las pantallas de la app instalada
+    resp = send_from_directory(os.path.join(STATIC, "js"), "sw.js", mimetype="application/javascript")
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
+@app.route("/offline")
+def offline():
+    return pagina("offline.html")
+
+
 @app.route("/seguimiento/<token>")
 def seguimiento_page(token):
     return pagina("seguimiento.html")

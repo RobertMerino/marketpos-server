@@ -320,6 +320,40 @@ const T = (() => {
     };
   }
 
+  /* ---------- App instalable (PWA) ---------- */
+  let avisoInstalar = null;
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => { }));
+  }
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); avisoInstalar = e; document.dispatchEvent(new Event('tito-instalable')); });
+  const instalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  async function instalar() {
+    if (avisoInstalar) {
+      avisoInstalar.prompt();
+      const r = await avisoInstalar.userChoice.catch(() => ({}));
+      if (r.outcome === 'accepted') toast('¡Listo! Búscala en tu pantalla de inicio');
+      avisoInstalar = null; document.dispatchEvent(new Event('tito-instalable'));
+      return;
+    }
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    modal({
+      titulo: 'Instalar como app',
+      cuerpo: ios
+        ? `<ol class="stack" style="padding-left:20px;gap:10px"><li>Abre esta página en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba).</li><li>Elige <b>Agregar a inicio</b> y luego <b>Agregar</b>.</li></ol>`
+        : `<ol class="stack" style="padding-left:20px;gap:10px"><li>Abre esta página en <b>Chrome</b>.</li><li>Toca el menú <b>⋮</b> (arriba a la derecha).</li><li>Elige <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.</li></ol>
+           ${location.protocol === 'http:' && location.hostname !== 'localhost' ? '<p class="small muted">Dentro del WiFi del local (dirección http://192.168…), el teléfono crea un acceso directo. Para la instalación completa usa la dirección segura (https), por ejemplo la de Render.</p>' : ''}`,
+      pie: '<button class="btn btn-primary" data-x>Entendido</button>',
+    });
+  }
+  // Pinta un botón "Instalar app" que se oculta si ya se abrió como app
+  function botonInstalar(el, texto = 'Instalar app') {
+    if (!el) return;
+    const pintar = () => { el.hidden = instalada(); el.innerHTML = icon('download', 'i-sm') + texto; };
+    el.onclick = e => { e.preventDefault(); instalar(); };
+    document.addEventListener('tito-instalable', pintar);
+    pintar();
+  }
+
   const ESTADO = { nuevo: 'Nuevo', preparando: 'Preparando', listo: 'Listo', entregado: 'Entregado', cancelado: 'Cancelado' };
   const TIPO = { mesa: 'Mesa', llevar: 'Para llevar', delivery: 'Delivery' };
   const FUENTE = { caja: 'Caja', mesero: 'Mesero', qr: 'Menú QR', web: 'Web' };
@@ -329,6 +363,6 @@ const T = (() => {
   return {
     $, $$, esc, money, pad, hora, fecha, fechaLarga, hoyISO, isoDe, segundosDesde, minutosDesde, reloj, hace,
     icon, logo, ART, art, foto, api, toast, fallo, modal, confirmar, elegir, precioLinea, precioTexto, carrito, tarjeta, beep, cada,
-    shell, cambiarClave, MODULOS, ESTADO, TIPO, FUENTE, badgeEstado, etiquetaPedido,
+    shell, cambiarClave, MODULOS, instalar, botonInstalar, instalada, ESTADO, TIPO, FUENTE, badgeEstado, etiquetaPedido,
   };
 })();

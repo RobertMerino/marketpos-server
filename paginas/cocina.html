@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#12100e">
 <link rel="icon" href="/static/img/icono.png" type="image/png">
+<link rel="manifest" href="/static/app/cocina.json">
+<link rel="apple-touch-icon" href="/static/app/apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/static/css/tito.css">
@@ -54,6 +58,7 @@
       <div class="seg" id="filtro"><button data-f="todos" class="on">Todos</button><button data-f="nuevo">Nuevos</button><button data-f="preparando">Preparando</button><button data-f="listo">Listos</button></div>
       <button class="btn icon-btn" id="sonido" title="Sonido"></button>
       <button class="btn icon-btn" id="pantalla" title="Pantalla completa"></button>
+      <button class="btn btn-primary" id="inst"></button>
     </div>
   </div>
   <div class="stats">
@@ -78,6 +83,7 @@
   $('#pantalla').innerHTML = icon('eye');
   $('#pantalla').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => { });
   pintarSonido();
+  T.botonInstalar($('#inst'));
 
   const desdeInicio = p => segundosDesde(p.creado);
   const tarde = p => p.estado !== 'listo' && desdeInicio(p) > limite;
